@@ -116,6 +116,36 @@
     } catch (e) { return { ok: false, error: JB.ERR.NET }; }
   };
 
+  /* صورة اسم المحل لبطاقة Apple Wallet — تُرسم بخط عربي في المتصفح وتُرفع إلى brand/<id>.png */
+  JB.renderBrand = async function (b) {
+    try { await document.fonts.load('800 80px "Tajawal"'); } catch (e) {}
+    const W = 1125, H = 150, c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const x = c.getContext("2d");
+    x.direction = "rtl"; x.textAlign = "center"; x.textBaseline = "middle";
+    let size = 80;
+    do { x.font = `800 ${size}px Tajawal, Cairo, sans-serif`; size -= 2; } while (x.measureText(b.name).width > W * 0.86 && size > 30);
+    x.fillStyle = JB.safeColor(b.color_fg, "#ffffff");
+    x.fillText(b.name, W / 2, H * 0.47);
+    x.fillStyle = JB.safeColor(b.color_accent, "#e8c26a");
+    const bw = 72; x.beginPath(); x.roundRect ? x.roundRect(W / 2 - bw / 2, H - 16, bw, 7, 4) : x.rect(W / 2 - bw / 2, H - 16, bw, 7); x.fill();
+    return new Promise((res) => c.toBlob(res, "image/png"));
+  };
+  JB.uploadBrand = async function (b) {
+    const token = await JB.auth.token();
+    if (!token || !b.id) return { ok: false };
+    const blob = await JB.renderBrand(b);
+    if (!blob) return { ok: false };
+    try {
+      const r = await fetch(`${C.SUPABASE_URL}/storage/v1/object/jb-logos/brand/${b.id}.png`, {
+        method: "POST",
+        headers: { apikey: C.SUPABASE_KEY, Authorization: "Bearer " + token, "Content-Type": "image/png", "x-upsert": "true", "cache-control": "max-age=60" },
+        body: blob
+      });
+      return { ok: r.ok };
+    } catch (e) { return { ok: false }; }
+  };
+
   /* ---------- واجهة ---------- */
   JB.toast = function (text, kind = "") {
     let t = document.getElementById("jb-toast");

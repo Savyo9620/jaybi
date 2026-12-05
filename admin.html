@@ -7,10 +7,10 @@
 <title>لوحة الإدارة — جيبي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="jb.css?v=7">
-<script src="config.js?v=7"></script>
-<script src="qr.js?v=7"></script>
-<script src="jb.js?v=7"></script>
+<link rel="stylesheet" href="jb.css?v=8">
+<script src="config.js?v=8"></script>
+<script src="qr.js?v=8"></script>
+<script src="jb.js?v=8"></script>
 <style>
   .wrap{max-width:980px}
   .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
@@ -192,7 +192,12 @@ function toSquarePng(file, size) {
     img.onload = () => {
       const c = document.createElement("canvas"); c.width = c.height = size;
       const s = Math.min(img.width, img.height), x = (img.width - s) / 2, y = (img.height - s) / 2;
-      c.getContext("2d").drawImage(img, x, y, s, s, 0, 0, size, size);
+      const g = c.getContext("2d"), rad = size * 0.22;
+      // زوايا مستديرة شفافة (تظهر أنيقة في Apple Wallet)
+      g.beginPath();
+      if (g.roundRect) g.roundRect(0, 0, size, size, rad); else g.rect(0, 0, size, size);
+      g.clip();
+      g.drawImage(img, x, y, s, s, 0, 0, size, size);
       URL.revokeObjectURL(url);
       c.toBlob((b) => b ? resolve(new File([b], "logo.png", { type: "image/png" })) : reject(), "image/png");
     };
@@ -213,7 +218,10 @@ async function saveBiz(id) {
   const p = bizForm(); if (id) p.id = id;
   const r = await JB.rpc("jb_admin_save_business", { p }, { auth: true });
   if (!r.ok) { JB.toast(JB.err(r.error), "bad"); return; }
-  closeDlg(); JB.toast("تم الحفظ", "ok"); await load();
+  closeDlg(); JB.toast("تم الحفظ", "ok");
+  // تحديث صورة اسم المحل التي تظهر في منتصف بطاقة المحفظة
+  JB.uploadBrand({ ...p, id: r.id }).then((u) => { if (!u.ok) JB.toast("تعذّر تحديث اسم المحل في بطاقة المحفظة", "bad"); });
+  await load();
   if (!id) setPin(r.id, true);
 }
 
