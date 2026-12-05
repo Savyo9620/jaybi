@@ -5,82 +5,194 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f8f4ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>لوحة المحل — جيبي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="jb.css?v=5">
-<script src="config.js?v=5"></script>
-<script src="qr.js?v=5"></script>
-<script src="jb.js?v=5"></script>
+<link rel="stylesheet" href="jb.css?v=6">
+<script src="config.js?v=6"></script>
+<script src="qr.js?v=6"></script>
+<script src="jb.js?v=6"></script>
 <style>
-  .wrap{max-width:640px}
-  .shop-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-  .shop-head img,.shop-head .ph{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px var(--ac,#e8c26a)}
-  .shop-head .ph{display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff}
-  .shop-head h1{margin:0;font-size:22px;line-height:1.2}
-  .shop-head small{color:var(--muted)}
-  .shop-head .out{margin-inline-start:auto}
-  .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
-  .tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
-  .tile b{display:block;font-size:28px;font-variant-numeric:tabular-nums;line-height:1.1}
-  .tile span{color:var(--muted);font-size:13px}
-  .scan{width:100%;margin-bottom:14px}
-  .scan svg{width:24px;height:24px}
-  .sec{margin-top:18px}
-  .sec h2{font-size:17px;margin:0 0 10px}
-  .prog{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
-  .prog .row1{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-  .prog .t{font-weight:800} .prog .k{font-size:12px;background:var(--cream);border-radius:99px;padding:2px 8px;color:var(--muted)}
-  .prog .n{color:var(--muted);font-size:13px;margin:6px 0 10px}
-  .prog .acts{display:flex;gap:6px;flex-wrap:wrap}
-  .cust{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;text-decoration:none}
-  .cust .num{width:44px;height:44px;border-radius:12px;background:var(--cream);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
-  .cust .mid{flex:1;min-width:0}
-  .cust .mid b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .cust .mid small{color:var(--muted)}
-  .cust .bal{font-weight:800;font-size:18px;text-align:center;min-width:54px}
-  .cust .bal small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
-  .act{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
-  .act.undone{opacity:.45;text-decoration:line-through}
-  .tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
-  .tabs button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-weight:700;cursor:pointer;white-space:nowrap}
-  .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .msgbox h3{margin:0 0 4px;font-size:17px}
-  .msgbox p.hint{margin:0 0 10px;color:var(--muted);font-size:13px}
-  .msgbox textarea{width:100%;min-height:88px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px}
-  .msgbox textarea:focus{outline:none;border-color:var(--ink)}
-  .msgbox .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:4px 2px 10px}
-  .msgbox .hist div{padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
-  .msgbox .hist small{color:var(--muted);display:block}
-  .geo-state{background:var(--cream);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:10px}
-  .geo-state a{color:var(--brand-ink)}
+  :root{--nav-h:68px}
+  body{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px)}
+  .shell{max-width:640px;margin:0 auto;padding:0 16px}
+
+  /* الشريط العلوي */
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(248,244,238,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);
+    border-bottom:1px solid var(--line);margin:0 -16px 0;padding:max(10px,env(safe-area-inset-top)) 16px 10px}
+  .topbar .in{display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto}
+  .topbar img,.topbar .ph{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px var(--ac,#e8c26a)}
+  .topbar .ph{display:grid;place-items:center;font-weight:800;color:#fff}
+  .topbar .nm{flex:1;min-width:0}
+  .topbar .nm b{display:block;font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar .nm small{color:var(--muted);font-size:12px}
+  .icon-btn{width:40px;height:40px;border-radius:12px;border:0;background:#efe7dc;display:grid;place-items:center;cursor:pointer;flex:none}
+  .icon-btn svg{width:20px;height:20px}
+  .back{display:none}
+  .is-sub .back{display:grid}
+  .is-sub .topbar img,.is-sub .topbar .ph{display:none}
+
+  /* العناوين */
+  .view-title{font-size:24px;font-weight:800;margin:18px 0 4px}
+  .view-sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+
+  /* الرئيسية */
+  .hello{margin:16px 0 12px;color:var(--muted);font-size:14px}
+  .scan-hero{display:flex;align-items:center;gap:14px;width:100%;border:0;cursor:pointer;text-align:right;
+    background:linear-gradient(135deg,var(--brand),#ff8f5e);color:#fff;border-radius:22px;padding:18px;box-shadow:0 16px 32px -16px rgba(255,106,61,.7)}
+  .scan-hero .ic{width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
+  .scan-hero .ic svg{width:30px;height:30px}
+  .scan-hero b{display:block;font-size:20px}
+  .scan-hero small{opacity:.9;font-size:13px}
+  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}
+  .kpi b{display:block;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+  .kpi span{display:block;color:var(--muted);font-size:13px;margin-top:6px}
+  .kpi em{font-style:normal;color:var(--ok);font-weight:700;font-size:12px}
+  .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .tile{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;
+    text-decoration:none;color:inherit;cursor:pointer;transition:transform .08s,border-color .2s}
+  .tile:active{transform:scale(.98)} .tile:hover{border-color:#d9cdbd}
+  .tile .ti{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+  .tile .ti svg{width:22px;height:22px}
+  .tile b{font-size:16px}
+  .tile small{color:var(--muted);font-size:12px;margin-top:-6px}
+  .t-cust .ti{background:#e7f0ff;color:#2457c5} .t-msg .ti{background:#fff0e9;color:#c2410c}
+  .t-prog .ti{background:#eef7ee;color:#1f7a4d} .t-act .ti{background:#f3eefc;color:#6b3fc0}
+  .sec-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 8px}
+  .sec-head h3{margin:0;font-size:16px}
+  .sec-head a{color:var(--brand-ink);font-weight:700;font-size:14px;text-decoration:none}
+
+  /* قوائم */
+  .list{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+  .row:last-child{border-bottom:0}
+  a.row:active{background:var(--cream)}
+  .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none;font-size:15px}
+  .row .mid{flex:1;min-width:0}
+  .row .mid b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+  .row .mid small{color:var(--muted);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .end{text-align:center;min-width:52px}
+  .row .end b{font-size:18px;display:block;line-height:1.1}
+  .row .end small{color:var(--muted);font-size:11px}
+  .row .chev{color:#c9bcab;width:18px;height:18px;flex:none}
+  .row.undone{opacity:.45}
+  .row.undone b{text-decoration:line-through}
+  .empty{padding:34px 16px;text-align:center;color:var(--muted)}
+
+  .search{position:sticky;top:calc(61px + env(safe-area-inset-top));z-index:10;background:var(--cream);padding:4px 0 10px}
+  .search input{padding-inline-start:40px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b716a' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat right 12px center/18px}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+  .chips button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-weight:700;cursor:pointer;white-space:nowrap;font-size:13px}
+  .chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .count-line{color:var(--muted);font-size:13px;margin:0 2px 8px}
+
+  /* تبويبات مقسّمة */
+  .seg{display:grid;grid-template-columns:1fr 1fr;background:#efe7dc;border-radius:14px;padding:4px;margin-bottom:14px}
+  .seg button{border:0;background:transparent;border-radius:10px;padding:10px;font-weight:800;cursor:pointer;color:var(--muted);font-size:14px}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px -4px rgba(0,0,0,.25)}
+
+  .card-box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+  .card-box + .card-box{margin-top:12px}
+  .hint{color:var(--muted);font-size:13px;margin:0 0 12px}
+  textarea.input{min-height:110px;resize:vertical;line-height:1.6}
+  .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:6px 2px 12px}
+  .quota{display:flex;gap:4px} .quota i{width:22px;height:6px;border-radius:9px;background:#e6dccd} .quota i.on{background:var(--brand)}
+  .geo-state{display:flex;align-items:center;gap:10px;background:var(--cream);border-radius:14px;padding:12px;font-size:14px;margin-bottom:12px}
+  .geo-state .dot{width:10px;height:10px;border-radius:50%;background:#c9bcab;flex:none}
+  .geo-state.on .dot{background:var(--ok);box-shadow:0 0 0 4px rgba(31,122,77,.15)}
+  .geo-state a{color:var(--brand-ink);font-weight:700}
+  .preview{background:#1e1a17;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;margin:6px 0 12px}
+  .preview .pi{width:30px;height:30px;border-radius:8px;background:var(--brand);flex:none;display:grid;place-items:center;font-weight:800;font-size:14px}
+  .preview small{opacity:.7;font-size:11px;display:block}
+  .preview div{font-size:14px;line-height:1.5;word-break:break-word}
+
+  .prog{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+  .prog-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .prog-top b{font-size:17px}
+  .badge{font-size:12px;background:var(--cream);border-radius:99px;padding:3px 10px;color:var(--muted);white-space:nowrap}
+  .badge.off{background:#fde2e2;color:var(--bad)}
+  .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+  .mini div{background:var(--cream);border-radius:12px;padding:10px;text-align:center}
+  .mini b{display:block;font-size:20px}
+  .mini span{font-size:11px;color:var(--muted)}
+  .rw-list{margin-bottom:12px;border-top:1px solid var(--line)}
+  .rw-list .rw{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--line);font-size:14px}
+  .rw-list .rw-n{color:var(--muted);white-space:nowrap}
+  .rw-list bdi{font-weight:700;text-align:left}
+  .acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .acts2 .btn{font-size:14px;padding:11px 10px;text-decoration:none}
+
+  /* شريط التنقل السفلي */
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .nav .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--nav-h);align-items:center}
+  .nav a,.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;color:#9b8f84;text-decoration:none;font-size:11px;font-weight:700;border:0;background:none;cursor:pointer;font-family:inherit}
+  .nav svg{width:24px;height:24px}
+  .nav .on{color:var(--ink)}
+  .nav .fab{width:58px;height:58px;border-radius:50%;background:var(--brand);color:#fff;justify-content:center;margin-top:-26px;
+    box-shadow:0 10px 24px -8px rgba(255,106,61,.8),0 0 0 5px #fff;justify-self:center}
+  .nav .fab svg{width:28px;height:28px}
+
   /* الماسح */
-  #scanner{position:fixed;inset:0;background:#000;z-index:40;display:flex;flex-direction:column}
+  #scanner{position:fixed;inset:0;background:#000;z-index:60;display:flex;flex-direction:column}
   #scanner video{flex:1;width:100%;object-fit:cover}
   #scanner .frame{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
   #scanner .frame div{width:min(70vw,300px);aspect-ratio:1;border:3px solid #fff;border-radius:24px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
   #scanner .bar{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));display:grid;place-items:center;gap:10px;color:#fff;text-align:center}
+  dialog.sheet{border:0;border-radius:22px 22px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:640px;margin:auto auto 0;inset:auto 0 0 0}
+  dialog.sheet::backdrop{background:rgba(20,16,14,.5)}
+  dialog.sheet h3{margin:0 0 8px}
+  dialog.sheet ol{padding-inline-start:20px;line-height:1.9;margin:0 0 14px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div id="app"><div class="msg">جارِ التحميل…</div></div>
-  <div class="footer"><a href="./">جيبي · Jaybi</a></div>
-</div>
+<div class="shell" id="app"><div class="msg">جارِ التحميل…</div></div>
+<nav class="nav" id="nav" hidden></nav>
+
 <div id="scanner" hidden>
   <video id="cam" playsinline muted></video>
   <div class="frame"><div></div></div>
   <div class="bar"><b>وجّه الكاميرا نحو باركود بطاقة الزبون</b><button class="btn soft" onclick="stopScan()">إغلاق</button></div>
 </div>
+<dialog class="sheet" id="scanHelp">
+  <h3>مسح بطاقة الزبون</h3>
+  <ol>
+    <li>افتح <b>كاميرا الهاتف</b> العادية.</li>
+    <li>وجّهها نحو باركود بطاقة الزبون (في محفظته أو صفحة بطاقته).</li>
+    <li>اضغط الرابط الذي يظهر — تفتح البطاقة مباشرة بوضع الموظف.</li>
+  </ol>
+  <button class="btn primary block" onclick="document.getElementById('scanHelp').close()">فهمت</button>
+</dialog>
 
 <script>
 const bid = JB.param("b").trim();
 const pinKey = "jb_pin_" + bid;
 let pin = JB.store.get(pinKey);
-let D = null, programFilter = "", searchQ = "", custTimer = null;
+let D = null, programFilter = "", searchQ = "", custTimer = null, msgTab = "all";
 const $ = (s) => document.querySelector(s);
 const UNIT = (p) => p.kind === "stamps" ? "ختم" : p.kind === "points" ? "نقطة" : (p.config.unit || "رصيد");
+const sum = (k) => D.programs.reduce((s, p) => s + (p[k] || 0), 0);
+const fDate = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium" });
+const fDT = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "short", timeStyle: "short" });
 
+const I = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+  users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>',
+  scan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>',
+  msg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  prog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg>',
+  act: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>',
+  chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>'
+};
+const AV_COLORS = ["#e7f0ff:#2457c5", "#fff0e9:#c2410c", "#eef7ee:#1f7a4d", "#f3eefc:#6b3fc0", "#fdf3d8:#9a6b00", "#e9f6f8:#0e7490"];
+const avatar = (name, n) => { const [bg, fg] = AV_COLORS[n % AV_COLORS.length].split(":"); return `<div class="av" style="background:${bg};color:${fg}">${JB.esc((name || "؟").trim().charAt(0))}</div>`; };
+
+/* ===================== الدخول ===================== */
 async function start() {
   if (!/^[0-9a-f-]{36}$/i.test(bid)) { $("#app").innerHTML = `<div class="msg">هذا الرابط غير صحيح</div>`; return; }
   if (pin) return load();
@@ -88,25 +200,24 @@ async function start() {
   if (!r.ok) { $("#app").innerHTML = `<div class="msg">${r.error === "NOT_FOUND" ? "هذا المحل غير موجود أو موقوف" : JB.err(r.error)}</div>`; return; }
   loginView(r.business);
 }
-
-function headHTML(b, withOut) {
-  const logo = JB.safeUrl(b.logo_url), ac = JB.safeColor(b.color_accent, "#e8c26a");
-  return `<div class="shop-head" style="--ac:${ac}">
-    ${logo ? `<img src="${JB.esc(logo)}" alt="">` : `<div class="ph" style="background:${JB.safeColor(b.color_bg, "#333")}">${JB.esc(b.name.charAt(0))}</div>`}
-    <div><h1>${JB.esc(b.name)}</h1><small>لوحة المحل</small></div>
-    ${withOut ? `<button class="btn sm soft out" onclick="logout()">خروج</button>` : ""}
-  </div>`;
+function logoHTML(b, size) {
+  const logo = JB.safeUrl(b.logo_url);
+  return logo ? `<img src="${JB.esc(logo)}" alt="" style="width:${size}px;height:${size}px">`
+    : `<div class="ph" style="width:${size}px;height:${size}px;background:${JB.safeColor(b.color_bg, "#333")}">${JB.esc(b.name.charAt(0))}</div>`;
 }
-
 function loginView(b) {
-  $("#app").innerHTML = headHTML(b, false) + `
-    <form class="panel" onsubmit="event.preventDefault();login()">
-      <h2 class="center">دخول صاحب المحل</h2>
-      <p class="center muted" style="margin:0 0 14px;font-size:14px">أدخل الرقم السري للمحل. يُحفظ على هذا الجهاز فقط،<br>ويصبح الهاتف جاهزاً لمسح بطاقات الزبائن.</p>
-      <div class="stack">
-        <input id="pinIn" class="input pin-input" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" required>
-        <button class="btn primary big block" id="lb">دخول</button>
-      </div>
+  $("#nav").hidden = true;
+  $("#app").innerHTML = `
+    <div style="text-align:center;padding:48px 0 20px;--ac:${JB.safeColor(b.color_accent, "#e8c26a")}" class="topbar-like">
+      <div style="display:inline-block;border-radius:50%;box-shadow:0 0 0 3px var(--ac);overflow:hidden">${logoHTML(b, 84).replace('class="ph"', 'class="ph" style="display:grid;place-items:center;color:#fff;font-size:34px;font-weight:800;width:84px;height:84px;background:' + JB.safeColor(b.color_bg, "#333") + '"')}</div>
+      <h1 style="margin:14px 0 2px;font-size:26px">${JB.esc(b.name)}</h1>
+      <div class="muted">لوحة المحل</div>
+    </div>
+    <form class="card-box" onsubmit="event.preventDefault();login()">
+      <div class="field"><label for="pinIn">الرقم السري للمحل</label>
+        <input id="pinIn" class="input pin-input" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" required></div>
+      <button class="btn primary big block" id="lb">دخول</button>
+      <p class="hint center" style="margin:12px 0 0">يُحفظ على هذا الجهاز فقط، ويصبح الهاتف جاهزاً لمسح بطاقات الزبائن.</p>
     </form>`;
   setTimeout(() => $("#pinIn").focus(), 50);
 }
@@ -116,11 +227,12 @@ async function login() {
   const r = await JB.rpc("jb_shop_overview", { p_business: bid, p_pin: v });
   $("#lb").disabled = false;
   if (!r.ok) { JB.toast(JB.err(r.error), "bad"); JB.vibrate(200); $("#pinIn").select(); return; }
-  pin = v; JB.store.set(pinKey, v);
-  D = r; render();
+  pin = v; JB.store.set(pinKey, v); D = r; route();
 }
-function logout() { JB.store.del(pinKey); pin = null; D = null; start(); }
-
+function logout() {
+  if (!confirm("تسجيل الخروج من هذا الجهاز؟")) return;
+  JB.store.del(pinKey); pin = null; D = null; location.hash = ""; start();
+}
 async function load() {
   const r = await JB.rpc("jb_shop_overview", { p_business: bid, p_pin: pin });
   if (!r.ok) {
@@ -128,144 +240,176 @@ async function load() {
     $("#app").innerHTML = `<div class="msg">${JB.err(r.error)}<br><br><button class="btn soft" onclick="load()">إعادة المحاولة</button></div>`;
     return;
   }
-  D = r; render();
+  D = r; route();
 }
 
-const SCAN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>';
+/* ===================== التنقل ===================== */
+const VIEWS = { home: viewHome, customers: viewCustomers, messages: viewMessages, programs: viewPrograms, activity: viewActivity };
+const TITLES = { customers: "الزبائن", messages: "الرسائل", programs: "البرامج", activity: "النشاط" };
+window.addEventListener("hashchange", () => D && route());
+function go(v) { location.hash = v === "home" ? "" : v; }
+function route() {
+  const v = (location.hash || "#home").slice(1).split("/")[0];
+  const view = VIEWS[v] ? v : "home";
+  document.body.classList.toggle("is-sub", view !== "home");
+  $("#app").innerHTML = topbar(view) + `<div id="view"></div>`;
+  renderNav(view);
+  VIEWS[view]();
+  window.scrollTo(0, 0);
+}
+function topbar(view) {
+  const b = D.business;
+  return `<header class="topbar" style="--ac:${JB.safeColor(b.color_accent, "#e8c26a")}"><div class="in">
+    <button class="icon-btn back" onclick="history.length > 1 ? history.back() : go('home')" aria-label="رجوع">${I.back}</button>
+    ${logoHTML(b, 40)}
+    <div class="nm"><b>${view === "home" ? JB.esc(b.name) : TITLES[view]}</b><small>${view === "home" ? "لوحة المحل" : JB.esc(b.name)}</small></div>
+    <button class="icon-btn" onclick="logout()" aria-label="خروج" title="خروج">${I.out}</button>
+  </div></header>`;
+}
+function renderNav(view) {
+  const it = (v, ic, t) => `<a href="#${v === "home" ? "" : v}" class="${view === v ? "on" : ""}">${I[ic]}<span>${t}</span></a>`;
+  $("#nav").hidden = false;
+  $("#nav").innerHTML = `<div class="in">
+    ${it("home", "home", "الرئيسية")}${it("customers", "users", "الزبائن")}
+    <button class="fab" onclick="scan()" aria-label="مسح بطاقة">${I.scan}</button>
+    ${it("messages", "msg", "الرسائل")}${it("programs", "prog", "البرامج")}</div>`;
+}
 
-function render() {
-  const P = D.programs, sum = (k) => P.reduce((s, p) => s + (p[k] || 0), 0);
-  const canScan = "BarcodeDetector" in window && navigator.mediaDevices;
-  $("#app").innerHTML = headHTML(D.business, true) + `
-    <button class="btn brand big scan" onclick="${canScan ? "startScan()" : "scanHelp()"}">${SCAN_ICON} مسح بطاقة زبون</button>
+/* ===================== الرئيسية ===================== */
+function viewHome() {
+  const h = new Date().getHours();
+  const greet = h < 12 ? "صباح الخير" : "مساء الخير";
+  $("#view").innerHTML = `
+    <p class="hello">${greet} 👋 — ${new Intl.DateTimeFormat("ar-IQ", { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</p>
+    <button class="scan-hero" onclick="scan()"><div class="ic">${I.scan}</div><div><b>مسح بطاقة زبون</b><small>ختم، خصم، نقاط أو مكافأة</small></div></button>
+    <div class="kpis">
+      <div class="kpi"><b>${JB.fmt(sum("visits_today"))}</b><span>عمليات اليوم</span></div>
+      <div class="kpi"><b>${JB.fmt(sum("visits_7d"))}</b><span>آخر 7 أيام</span></div>
+      <div class="kpi"><b>${JB.fmt(sum("cards"))}</b><span>زبون ${sum("new_7d") ? `<em>+${sum("new_7d")} هذا الأسبوع</em>` : ""}</span></div>
+      <div class="kpi"><b>${JB.fmt(sum("rewards_30d"))}</b><span>مكافأة خلال 30 يوماً</span></div>
+    </div>
     <div class="tiles">
-      <div class="tile"><b>${JB.fmt(sum("visits_today"))}</b><span>عمليات اليوم</span></div>
-      <div class="tile"><b>${JB.fmt(sum("visits_7d"))}</b><span>عمليات آخر 7 أيام</span></div>
-      <div class="tile"><b>${JB.fmt(sum("cards"))}</b><span>زبون${sum("new_7d") ? ` · <b style="display:inline;font-size:13px;color:var(--ok)">+${sum("new_7d")} هذا الأسبوع</b>` : ""}</span></div>
-      <div class="tile"><b>${JB.fmt(sum("rewards_30d"))}</b><span>مكافأة آخر 30 يوماً</span></div>
+      <a class="tile t-cust" href="#customers"><div class="ti">${I.users}</div><b>الزبائن</b><small>${JB.fmt(sum("cards"))} زبون · بحث وفتح البطاقات</small></a>
+      <a class="tile t-msg" href="#messages"><div class="ti">${I.msg}</div><b>الرسائل</b><small id="tileMsg">رسالة للكل · رسالة القرب</small></a>
+      <a class="tile t-prog" href="#programs"><div class="ti">${I.prog}</div><b>البرامج</b><small>${D.programs.length} برنامج · باركود المحل</small></a>
+      <a class="tile t-act" href="#activity"><div class="ti">${I.act}</div><b>النشاط</b><small>كل العمليات الأخيرة</small></a>
     </div>
-
-    <div class="sec"><h2>الرسائل</h2>
-      <div class="panel msgbox">
-        <h3>📣 رسالة لكل الزبائن</h3>
-        <p class="hint">تصل كإشعار على هاتف كل زبون أضاف البطاقة لمحفظته، وتظهر في صفحة بطاقته. الحد: 3 رسائل كل 24 ساعة.</p>
-        <textarea id="msgIn" maxlength="200" placeholder="مثال: عرض اليوم — خصم 20% على كل الوجبات حتى الساعة 10 مساءً 🍔" oninput="msgCount()"></textarea>
-        <div class="meta"><span id="msgLeft">…</span><span id="msgCnt">0 / 200</span></div>
-        <button class="btn brand block" id="b-send" onclick="sendMsg()">إرسال إلى كل الزبائن (${JB.fmt(sum("cards"))})</button>
-        <div class="hist" id="msgHist" style="margin-top:10px"></div>
-      </div>
-      <div class="panel msgbox">
-        <h3>📍 رسالة عند الاقتراب من المحل</h3>
-        <p class="hint">عندما يمر الزبون قرب المحل (حوالي 100 متر) تظهر بطاقته على شاشة القفل مع هذه الرسالة — تلقائياً، بدون أن ترسل شيئاً.
-          على الآيفون يظهر نصّك، وعلى أندرويد تُظهر Google نصّها الخاص.</p>
-        <div class="geo-state" id="geoState">…</div>
-        <div class="field"><label for="geoText">نص الرسالة (حتى 80 حرفاً)</label>
-          <input class="input" id="geoText" maxlength="80" placeholder="أنت قريب من ${JB.esc(D.business.name)} — تعال خذ ختمك ☕"></div>
-        <div class="stack">
-          <button class="btn soft block" onclick="pickLocation()">📍 استخدم موقعي الآن (وأنا داخل المحل)</button>
-          <button class="btn primary block" onclick="saveGeo()">حفظ</button>
-          <button class="btn ghost" id="b-geo-del" onclick="clearGeo()" hidden>إيقاف رسالة القرب</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="sec"><h2>البرامج</h2>
-      ${P.length ? P.map((p) => `<div class="prog">
-        <div class="row1"><span class="t">${JB.esc(p.title)}</span><span class="k">${JB.KIND[p.kind]}${p.active ? "" : " · موقوف"}</span></div>
-        <div class="n">${JB.fmt(p.cards)} زبون · ${JB.fmt(p.visits_7d)} عملية هذا الأسبوع${p.expires_at ? " · ينتهي " + new Date(p.expires_at).toLocaleDateString("ar-IQ") : ""}</div>
-        <div class="acts">
-          <a class="btn sm brand" href="${JB.posterUrl(p)}" target="_blank" style="text-decoration:none">طباعة باركود المحل</a>
-          <button class="btn sm soft" onclick="copyJoin('${p.join_code}')">نسخ رابط الانضمام</button>
-        </div></div>`).join("") : `<div class="panel muted center">لا توجد برامج بعد — تواصل مع جيبي</div>`}
-    </div>
-
-    <div class="sec"><h2>الزبائن</h2>
-      ${P.length > 1 ? `<div class="tabs"><button class="${programFilter ? "" : "on"}" onclick="setFilter('')">الكل</button>${P.map((p) =>
-        `<button class="${programFilter === p.id ? "on" : ""}" onclick="setFilter('${p.id}')">${JB.esc(p.title)}</button>`).join("")}</div>` : ""}
-      <input class="input" id="q" placeholder="بحث بالاسم أو الهاتف أو رقم البطاقة" value="${JB.esc(searchQ)}" oninput="onSearch(this.value)" style="margin-bottom:10px">
-      <div id="custs"><div class="muted">…</div></div>
-    </div>
-
-    <div class="sec"><h2>آخر العمليات</h2><div id="acts" class="panel" style="padding:4px 14px"><div class="muted" style="padding:10px 0">…</div></div></div>`;
-  loadCustomers(); loadActivity(); loadMessages();
+    <div class="sec-head"><h3>آخر العمليات</h3><a href="#activity">عرض الكل</a></div>
+    <div class="list" id="actPrev"><div class="empty">…</div></div>`;
+  loadActivity("#actPrev", 4);
+  JB.rpc("jb_shop_messages", { p_business: bid, p_pin: pin }).then((r) => {
+    const t = $("#tileMsg"); if (!r.ok || !t) return;
+    t.textContent = `متبقي ${Math.max(0, 3 - r.sent_24h)} من 3 اليوم${r.location && r.location.lat != null ? " · القرب مفعّل" : ""}`;
+  });
 }
 
-function setFilter(id) { programFilter = id; render(); }
+/* ===================== الزبائن ===================== */
+function viewCustomers() {
+  const P = D.programs;
+  $("#view").innerHTML = `
+    <div class="search" style="margin-top:12px"><input class="input" id="q" placeholder="بحث بالاسم أو الهاتف أو رقم البطاقة" value="${JB.esc(searchQ)}" oninput="onSearch(this.value)"></div>
+    ${P.length > 1 ? `<div class="chips"><button class="${programFilter ? "" : "on"}" onclick="setFilter('')">الكل</button>${P.map((p) =>
+      `<button class="${programFilter === p.id ? "on" : ""}" onclick="setFilter('${p.id}')">${JB.esc(p.title)}</button>`).join("")}</div>` : ""}
+    <div class="count-line" id="custCount"></div>
+    <div class="list" id="custs"><div class="empty">…</div></div>`;
+  loadCustomers();
+}
+function setFilter(id) { programFilter = id; viewCustomers(); }
 function onSearch(v) { searchQ = v; clearTimeout(custTimer); custTimer = setTimeout(loadCustomers, 300); }
-
 async function loadCustomers() {
   const r = await JB.rpc("jb_shop_cards", { p_business: bid, p_pin: pin, p_program: programFilter || null, p_search: searchQ.trim() || null });
   const el = $("#custs"); if (!el) return;
-  if (!r.ok) { el.innerHTML = `<div class="muted">${JB.err(r.error)}</div>`; return; }
-  if (!r.items.length) { el.innerHTML = `<div class="panel muted center">${searchQ ? "لا نتائج" : "لا يوجد زبائن بعد — اطبع باركود المحل وعلّقه"}</div>`; return; }
-  const f = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium" });
+  if (!r.ok) { el.innerHTML = `<div class="empty">${JB.err(r.error)}</div>`; return; }
+  $("#custCount").textContent = r.items.length ? `${r.items.length}${r.items.length >= 100 ? "+" : ""} زبون${searchQ ? " مطابق" : ""}` : "";
+  if (!r.items.length) { el.innerHTML = `<div class="empty">${searchQ ? "لا نتائج" : "لا يوجد زبائن بعد — اطبع باركود المحل من «البرامج» وعلّقه"}</div>`; return; }
   const progs = Object.fromEntries(D.programs.map((p) => [p.id, p]));
   el.innerHTML = r.items.map((c) => {
     const p = progs[c.program_id] || { kind: c.kind, config: {} };
-    return `<a class="cust" href="card.html?k=${encodeURIComponent(c.token)}">
-      <div class="num">${String(c.number).padStart(3, "0")}</div>
-      <div class="mid"><b>${JB.esc(c.name)}</b><small>${D.programs.length > 1 ? JB.esc(c.program) + " · " : ""}${c.last_visit_at ? "آخر زيارة " + f.format(new Date(c.last_visit_at)) : "لم يزر بعد"}${c.phone ? " · " + JB.esc(c.phone) : ""}</small></div>
-      <div class="bal">${JB.fmt(c.balance)}<small>${JB.esc(UNIT(p))}</small></div></a>`;
+    return `<a class="row" href="card.html?k=${encodeURIComponent(c.token)}">
+      ${avatar(c.name, c.number)}
+      <div class="mid"><b>${JB.esc(c.name)} <span class="muted" style="font-weight:500;font-size:12px">#${String(c.number).padStart(3, "0")}</span></b>
+        <small>${D.programs.length > 1 ? JB.esc(c.program) + " · " : ""}${c.last_visit_at ? "آخر زيارة " + fDate.format(new Date(c.last_visit_at)) : "لم يزر بعد"}</small></div>
+      <div class="end"><b>${JB.fmt(c.balance)}</b><small>${JB.esc(UNIT(p))}</small></div>${I.chev}</a>`;
   }).join("");
 }
 
-const ACT = { stamp: "ختم", redeem: "مكافأة 🎁", use: "خصم", topup: "تعبئة", earn: "نقاط", undo: "تراجع" };
-async function loadActivity() {
-  const r = await JB.rpc("jb_shop_activity", { p_business: bid, p_pin: pin });
-  const el = $("#acts"); if (!el) return;
-  if (!r.ok) { el.innerHTML = `<div class="muted" style="padding:10px 0">${JB.err(r.error)}</div>`; return; }
-  if (!r.items.length) { el.innerHTML = `<div class="muted" style="padding:10px 0">لا توجد عمليات بعد</div>`; return; }
-  const f = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "short", timeStyle: "short" });
-  el.innerHTML = r.items.map((i) => `<div class="act ${i.undone ? "undone" : ""}">
-    <span><b>${JB.esc(i.name)}</b> · ${ACT[i.action] || i.action}${i.label && i.action !== "undo" ? " " + JB.esc(i.label) : ""} (${i.delta > 0 ? "+" : ""}${JB.fmt(i.delta)})</span>
-    <span class="muted">${f.format(new Date(i.at))}</span></div>`).join("");
+/* ===================== الرسائل ===================== */
+let geo = { lat: null, lng: null, text: "" }, geoPicked = null, sendArmed = false, sendTimer = null, M = null;
+function viewMessages() {
+  $("#view").innerHTML = `
+    <div class="seg" style="margin-top:14px">
+      <button class="${msgTab === "all" ? "on" : ""}" onclick="msgTab='all';viewMessages()">📣 رسالة لكل الزبائن</button>
+      <button class="${msgTab === "geo" ? "on" : ""}" onclick="msgTab='geo';viewMessages()">📍 رسالة القرب</button>
+    </div>
+    <div id="msgBody"><div class="empty">…</div></div>`;
+  loadMessages();
 }
-
-/* ---------- الرسائل ---------- */
-let geo = { lat: null, lng: null, text: "" }, geoPicked = null, sendArmed = false, sendTimer = null;
-function msgCount() { const v = $("#msgIn").value; $("#msgCnt").textContent = `${v.length} / 200`; }
 async function loadMessages() {
   const r = await JB.rpc("jb_shop_messages", { p_business: bid, p_pin: pin });
-  if (!r.ok || !$("#msgHist")) return;
-  const left = Math.max(0, 3 - r.sent_24h);
-  $("#msgLeft").textContent = left ? `متبقي ${left} من 3 خلال 24 ساعة` : "وصلت للحد — يمكنك الإرسال بعد 24 ساعة من أول رسالة";
-  $("#b-send").disabled = !left;
-  const f = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
-  $("#msgHist").innerHTML = r.items.length ? `<div class="muted" style="font-size:13px;border:0;padding-bottom:0">آخر الرسائل</div>` +
-    r.items.map((m) => `<div>${JB.esc(m.body)}<small>${f.format(new Date(m.at))}</small></div>`).join("") : "";
-  geo = r.location || geo; geoPicked = null;
-  $("#geoText").value = geo.text || "";
-  renderGeo();
+  if (!r.ok) { $("#msgBody").innerHTML = `<div class="empty">${JB.err(r.error)}</div>`; return; }
+  M = r; geo = r.location || geo; geoPicked = null;
+  msgTab === "all" ? renderMsgAll() : renderMsgGeo();
 }
-function renderGeo() {
-  const g = geoPicked || (geo.lat != null ? geo : null);
-  $("#geoState").innerHTML = g
-    ? `${geoPicked ? "📍 موقع جديد (لم يُحفظ بعد)" : "✅ الموقع محفوظ"} — <a href="https://maps.google.com/?q=${g.lat},${g.lng}" target="_blank">عرض على الخريطة</a>${geoPicked && geoPicked.acc ? ` · دقة ±${Math.round(geoPicked.acc)} م` : ""}`
-    : "لم يُحدَّد موقع المحل بعد — اضغط «استخدم موقعي الآن» وأنت داخل المحل.";
-  $("#b-geo-del").hidden = geo.lat == null;
+function renderMsgAll() {
+  const left = Math.max(0, 3 - M.sent_24h);
+  $("#msgBody").innerHTML = `
+    <div class="card-box">
+      <p class="hint">تصل <b>إشعاراً على شاشة القفل</b> لكل زبون أضاف البطاقة لمحفظته، وتظهر في صفحة بطاقته. مناسبة للعروض اليومية.</p>
+      <textarea class="input" id="msgIn" maxlength="200" placeholder="مثال: عرض اليوم — خصم 20% على كل الوجبات حتى الساعة 10 مساءً 🍔" oninput="msgCount()"></textarea>
+      <div class="meta"><span class="quota" title="الرسائل المتبقية اليوم">${[0, 1, 2].map((i) => `<i class="${i < left ? "on" : ""}"></i>`).join("")}</span><span id="msgCnt">0 / 200</span></div>
+      <div class="preview" id="msgPrev" hidden><div class="pi">${JB.esc(D.business.name.charAt(0))}</div><div><small>${JB.esc(D.business.name)} · الآن</small><span id="msgPrevT"></span></div></div>
+      <button class="btn brand big block" id="b-send" onclick="sendMsg()" ${left ? "" : "disabled"}>${left ? `إرسال إلى ${JB.fmt(sum("cards"))} زبون` : "وصلت للحد اليومي (3 رسائل)"}</button>
+      <p class="hint center" style="margin:10px 0 0">متبقي ${left} من 3 رسائل خلال 24 ساعة</p>
+    </div>
+    <div class="sec-head"><h3>الرسائل المرسلة</h3></div>
+    <div class="list">${M.items.length ? M.items.map((m) => `<div class="row"><div class="mid"><b style="white-space:normal">${JB.esc(m.body)}</b><small>${fDT.format(new Date(m.at))}</small></div></div>`).join("")
+      : `<div class="empty">لم تُرسل أي رسالة بعد</div>`}</div>`;
+}
+function msgCount() {
+  const v = $("#msgIn").value;
+  $("#msgCnt").textContent = `${v.length} / 200`;
+  $("#msgPrev").hidden = !v.trim(); $("#msgPrevT").textContent = v;
 }
 async function sendMsg() {
   const body = $("#msgIn").value.trim();
-  if (body.length < 2) { JB.toast("اكتب الرسالة أولاً", "bad"); return; }
+  if (body.length < 2) { JB.toast("اكتب الرسالة أولاً", "bad"); $("#msgIn").focus(); return; }
   const b = $("#b-send");
   if (!sendArmed) {
-    sendArmed = true; b._t = b.textContent; b.classList.add("confirming"); b.textContent = "اضغط مرة ثانية للتأكيد — ستصل لكل الزبائن";
+    sendArmed = true; b._t = b.textContent; b.classList.add("confirming"); b.textContent = "اضغط مرة ثانية للتأكيد";
     clearTimeout(sendTimer); sendTimer = setTimeout(() => { sendArmed = false; if (b.isConnected) { b.classList.remove("confirming"); b.textContent = b._t; } }, 4000);
     return;
   }
   clearTimeout(sendTimer); sendArmed = false; b.disabled = true; b.textContent = "جارِ الإرسال…";
   const r = await JB.rpc("jb_shop_send_message", { p_business: bid, p_pin: pin, p_body: body });
-  b.classList.remove("confirming"); b.textContent = b._t;
-  if (!r.ok) { b.disabled = false; JB.toast(JB.err(r.error), "bad"); return; }
-  $("#msgIn").value = ""; msgCount();
-  JB.toast("تم إرسال الرسالة ✓", "ok"); loadMessages();
+  if (!r.ok) { b.disabled = false; b.classList.remove("confirming"); b.textContent = b._t; JB.toast(JB.err(r.error), "bad"); return; }
+  JB.toast("تم إرسال الرسالة ✓", "ok"); JB.vibrate(40); loadMessages();
+}
+function renderMsgGeo() {
+  const g = geoPicked || (geo.lat != null ? geo : null);
+  $("#msgBody").innerHTML = `
+    <div class="card-box">
+      <p class="hint">عندما يمر الزبون قرب المحل (حوالي 100 متر) <b>تظهر بطاقته على شاشة القفل تلقائياً</b> مع هذه الرسالة — تضبطها مرة واحدة فقط.</p>
+      <div class="geo-state ${g ? "on" : ""}"><span class="dot"></span><div>${g
+        ? `${geoPicked ? "موقع جديد — اضغط حفظ" : "مفعّلة — الموقع محفوظ"} · <a href="https://maps.google.com/?q=${g.lat},${g.lng}" target="_blank">الخريطة</a>${geoPicked && geoPicked.acc ? ` · دقة ±${Math.round(geoPicked.acc)} م` : ""}`
+        : "غير مفعّلة — لم يُحدَّد موقع المحل"}</div></div>
+      <button class="btn soft block" onclick="pickLocation()" style="margin-bottom:14px">${I.pin} ${g ? "تحديث الموقع" : "استخدم موقعي الآن"} (وأنا داخل المحل)</button>
+      <div class="field"><label for="geoText">نص الرسالة <small>(حتى 80 حرفاً)</small></label>
+        <input class="input" id="geoText" maxlength="80" value="${JB.esc(geo.text || "")}" placeholder="أنت قريب من ${JB.esc(D.business.name)} — تعال خذ ختمك ☕"></div>
+      <button class="btn primary big block" onclick="saveGeo()">حفظ</button>
+      ${geo.lat != null ? `<button class="btn ghost block" onclick="clearGeo()" style="margin-top:6px">إيقاف رسالة القرب</button>` : ""}
+    </div>
+    <div class="card-box" style="background:var(--cream)">
+      <p class="hint" style="margin:0"><b>📱 آيفون:</b> يظهر نصّك على شاشة القفل.<br><b>🤖 أندرويد:</b> تُظهر Google البطاقة بنصّها الخاص.<br>
+      يحتاج الزبون أن يكون الموقع مفعّلاً في هاتفه، والهاتف يقرر وقت الظهور.</p>
+    </div>`;
 }
 function pickLocation() {
   if (!navigator.geolocation) { JB.toast("المتصفح لا يدعم تحديد الموقع", "bad"); return; }
-  JB.toast("جارِ تحديد الموقع…");
+  const keep = $("#geoText").value; JB.toast("جارِ تحديد الموقع…");
   navigator.geolocation.getCurrentPosition((p) => {
     geoPicked = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: p.coords.accuracy };
-    renderGeo(); JB.toast(p.coords.accuracy > 60 ? "الدقة ضعيفة — جرّب قرب الباب أو بعد تشغيل GPS" : "تم تحديد الموقع — اضغط حفظ", p.coords.accuracy > 60 ? "bad" : "ok");
+    geo.text = keep; renderMsgGeo();
+    JB.toast(p.coords.accuracy > 60 ? "الدقة ضعيفة — جرّب قرب الباب أو بعد تشغيل GPS" : "تم تحديد الموقع — اضغط حفظ", p.coords.accuracy > 60 ? "bad" : "ok");
   }, () => JB.toast("لم يُسمح بالوصول للموقع — فعّله من إعدادات المتصفح", "bad"), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
 }
 async function saveGeo() {
@@ -282,29 +426,61 @@ async function clearGeo() {
   JB.toast("تم الإيقاف", "ok"); loadMessages();
 }
 
-function poster(pid) { JB.openPoster(D.business, D.programs.find((p) => p.id === pid)); }
+/* ===================== البرامج ===================== */
+function viewPrograms() {
+  const P = D.programs;
+  $("#view").innerHTML = `<div style="margin-top:14px">${P.length ? P.map((p) => {
+    const cfg = p.config || {}, rw = cfg.rewards || [];
+    const line = (n, unit, label) => `<div class="rw"><span class="rw-n">${JB.fmt(n)} ${unit}</span><bdi>${JB.esc(label)}</bdi></div>`;
+    const rules = p.kind === "stamps" ? rw.map((r) => line(r.at, "أختام", "🎁 " + r.label)).join("")
+      : p.kind === "points" ? `<div class="rw"><span class="rw-n">كل ${JB.fmt(cfg.per_amount)} ${JB.esc(cfg.currency || "")}</span><bdi>= ${JB.fmt(cfg.points || 1)} نقطة</bdi></div>` + rw.map((r) => line(r.cost, "نقطة", "🎁 " + r.label)).join("")
+      : `<div class="rw"><span class="rw-n">الوحدة</span><bdi>${JB.esc(cfg.unit || "رصيد")}</bdi></div>`;
+    return `<div class="prog">
+      <div class="prog-top"><div><b>${JB.esc(p.title)}</b><div class="muted" style="font-size:13px">${JB.KIND[p.kind]}${p.expires_at ? " · ينتهي " + fDate.format(new Date(p.expires_at)) : ""}</div></div>
+        <span class="badge ${p.active ? "" : "off"}">${p.active ? "فعّال" : "موقوف"}</span></div>
+      <div class="mini"><div><b>${JB.fmt(p.cards)}</b><span>زبون</span></div><div><b>${JB.fmt(p.visits_7d)}</b><span>عملية/أسبوع</span></div><div><b>${JB.fmt(p.rewards_30d)}</b><span>مكافأة/شهر</span></div></div>
+      <div class="rw-list">${rules}</div>
+      <div class="acts2">
+        <a class="btn brand" href="${JB.posterUrl(p)}" target="_blank">طباعة باركود المحل</a>
+        <button class="btn soft" onclick="copyJoin('${p.join_code}')">نسخ رابط الانضمام</button>
+      </div></div>`;
+  }).join("") : `<div class="card-box empty">لا توجد برامج بعد — تواصل مع جيبي</div>`}</div>`;
+}
 function copyJoin(code) {
   const url = JB.base + "join.html?j=" + code;
   (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => JB.toast("تم نسخ الرابط", "ok"), () => prompt("رابط الانضمام:", url));
 }
 
-/* ---------- الماسح داخل الصفحة (أندرويد/Chrome). في الآيفون نستخدم كاميرا الهاتف ---------- */
-let stream = null, scanning = false;
-function scanHelp() {
-  alert("افتح كاميرا الهاتف ووجّهها نحو باركود بطاقة الزبون، ثم اضغط الرابط الذي يظهر.\nبما أنك سجّلت الدخول هنا، ستفتح البطاقة مباشرة بوضع الموظف.");
+/* ===================== النشاط ===================== */
+function viewActivity() {
+  $("#view").innerHTML = `<div class="list" id="actAll" style="margin-top:14px"><div class="empty">…</div></div>`;
+  loadActivity("#actAll", 30);
 }
+const ACT = { stamp: "ختم", redeem: "مكافأة 🎁", use: "خصم", topup: "تعبئة", earn: "نقاط", undo: "تراجع" };
+async function loadActivity(sel, limit) {
+  const r = await JB.rpc("jb_shop_activity", { p_business: bid, p_pin: pin });
+  const el = $(sel); if (!el) return;
+  if (!r.ok) { el.innerHTML = `<div class="empty">${JB.err(r.error)}</div>`; return; }
+  if (!r.items.length) { el.innerHTML = `<div class="empty">لا توجد عمليات بعد</div>`; return; }
+  el.innerHTML = r.items.slice(0, limit).map((i) => `<a class="row ${i.undone ? "undone" : ""}" href="card.html?k=${encodeURIComponent(i.token)}">
+    ${avatar(i.name, i.number)}
+    <div class="mid"><b>${JB.esc(i.name)}</b><small>${ACT[i.action] || i.action}${i.label && i.action !== "undo" ? " · " + JB.esc(i.label) : ""} · ${fDT.format(new Date(i.at))}</small></div>
+    <div class="end"><b style="color:${i.delta > 0 ? "var(--ok)" : "var(--ink)"}">${i.delta > 0 ? "+" : ""}${JB.fmt(i.delta)}</b></div></a>`).join("");
+}
+
+/* ===================== المسح ===================== */
+let stream = null, scanning = false;
+function scan() { ("BarcodeDetector" in window && navigator.mediaDevices) ? startScan() : $("#scanHelp").showModal(); }
 async function startScan() {
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-  } catch (e) { JB.toast("لم يُسمح باستخدام الكاميرا", "bad"); return scanHelp(); }
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }); }
+  catch (e) { JB.toast("لم يُسمح باستخدام الكاميرا", "bad"); return $("#scanHelp").showModal(); }
   const v = $("#cam"); v.srcObject = stream; await v.play();
   $("#scanner").hidden = false; scanning = true;
   const det = new BarcodeDetector({ formats: ["qr_code"] });
   const tick = async () => {
     if (!scanning) return;
     try {
-      const codes = await det.detect(v);
-      for (const c of codes) {
+      for (const c of await det.detect(v)) {
         const m = /card\.html\?k=([a-z0-9]+)/i.exec(c.rawValue || "");
         if (m) { JB.vibrate(40); stopScan(); location.href = "card.html?k=" + m[1]; return; }
         if (c.rawValue) JB.toast("هذا ليس باركود بطاقة جيبي", "bad");
@@ -314,10 +490,7 @@ async function startScan() {
   };
   tick();
 }
-function stopScan() {
-  scanning = false; $("#scanner").hidden = true;
-  if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
-}
+function stopScan() { scanning = false; $("#scanner").hidden = true; if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; } }
 
 start();
 </script>
