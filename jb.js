@@ -126,7 +126,14 @@
   JB.vibrate = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 
   JB.CATEGORY = { restaurant: "مطعم", cafe: "كافيه", salon: "صالون", store: "متجر", other: "محل" };
-  JB.KIND = { stamps: "بطاقة أختام", prepaid: "رصيد مسبق الدفع", points: "بطاقة نقاط" };
+  JB.KIND = { stamps: "بطاقة أختام", prepaid: "رصيد مسبق الدفع", points: "بطاقة نقاط", credit: "رصيد نقدي (دينار)" };
+  JB.cur = (cfg) => (cfg && cfg.currency) || "د.ع";
+  JB.money = (n, cfg) => `${JB.fmt(n)} ${JB.cur(cfg)}`;
+  // يقرأ مبلغاً مكتوباً بأرقام عربية أو إنجليزية مع فواصل
+  JB.parseAmount = (v) => {
+    const s = String(v || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^0-9]/g, "");
+    return s ? parseInt(s, 10) : 0;
+  };
 
   const ICON = {
     gift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>',
@@ -158,6 +165,10 @@
     } else if (p.kind === "prepaid") {
       const unit = JB.esc(cfg.unit || "رصيد");
       middle = `<div class="jb-big"><b>${JB.fmt(bal)}</b><span>${unit} متبقية</span></div>`;
+    } else if (p.kind === "credit") {
+      middle = `<div class="jb-row" style="margin:0 0 2px;opacity:.85"><span>رصيدك</span></div>
+        <div class="jb-big jb-money"><b>${JB.fmt(bal)}</b><span>${JB.esc(JB.cur(cfg))}</span></div>
+        <div class="jb-row"><span>IQD</span><b>${bal > 0 ? "متاح للاستخدام" : "الرصيد فارغ"}</b></div>`;
     } else {
       const next = (cfg.rewards || []).map((r) => +r.cost).filter((c) => c > bal).sort((a, b) => a - b)[0];
       const pct = next ? Math.min(100, Math.round((bal / next) * 100)) : 100;
@@ -182,6 +193,12 @@
   JB.rewardsList = function (info, balance) {
     const p = info.program, cfg = p.config || {};
     const list = cfg.rewards || [];
+    if (p.kind === "credit") {
+      const ps = cfg.presets || [];
+      if (!ps.length) return "";
+      return `<div class="jb-rewards"><h3>الخدمات والأسعار</h3>${ps.map((r) =>
+        `<div class="jb-reward"><span class="lb">${JB.esc(r.label)}</span><span class="ct" style="font-weight:700;color:var(--ink)">${JB.money(r.amount, cfg)}</span></div>`).join("")}</div>`;
+    }
     if (!list.length || p.kind === "prepaid") return "";
     const key = p.kind === "stamps" ? "at" : "cost";
     const unit = p.kind === "stamps" ? "ختم" : "نقطة";

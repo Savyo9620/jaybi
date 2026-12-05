@@ -7,10 +7,10 @@
 <title>لوحة الإدارة — جيبي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="jb.css?v=6">
-<script src="config.js?v=6"></script>
-<script src="qr.js?v=6"></script>
-<script src="jb.js?v=6"></script>
+<link rel="stylesheet" href="jb.css?v=7">
+<script src="config.js?v=7"></script>
+<script src="qr.js?v=7"></script>
+<script src="jb.js?v=7"></script>
 <style>
   .wrap{max-width:980px}
   .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
@@ -41,7 +41,7 @@
   .colors input[type=color]{width:100%;height:42px;border:1.5px solid var(--line);border-radius:10px;padding:2px;background:#fff}
   .rw{display:grid;grid-template-columns:90px 1fr 36px;gap:6px;margin-bottom:6px}
   .rw button{border:0;background:#f3ebe1;border-radius:10px;cursor:pointer}
-  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+  .seg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:12px}
   .seg label{border:1.5px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer;font-weight:700;font-size:14px}
   .seg input{display:none} .seg input:checked + span{color:var(--brand-ink)}
   .seg label:has(input:checked){border-color:var(--brand);background:#fff4ef}
@@ -240,7 +240,8 @@ async function savePin(id) {
 const DEF = {
   stamps: { rewards: [{ at: 6, label: "قهوة مجانية" }] },
   prepaid: { unit: "وجبة", default_amount: 5 },
-  points: { per_amount: 1000, points: 1, currency: "د.ع", rewards: [{ cost: 100, label: "وجبة مجانية" }] }
+  points: { per_amount: 1000, points: 1, currency: "د.ع", rewards: [{ cost: 100, label: "وجبة مجانية" }] },
+  credit: { currency: "د.ع", presets: [{ label: "كشفية", amount: 25000 }, { label: "وجبة", amount: 10000 }], topups: [10000, 25000, 50000, 100000] }
 };
 let progDraft = null;
 
@@ -255,6 +256,18 @@ function renderProg() {
   const exp = ed ? `${ed.getFullYear()}-${String(ed.getMonth() + 1).padStart(2, "0")}-${String(ed.getDate()).padStart(2, "0")}` : "";
   let cfgHtml = "";
   if (d.kind === "stamps") cfgHtml = rewardsEditor("at", "عدد الأختام");
+  else if (d.kind === "credit") cfgHtml = `
+    <div class="field"><label>الخدمات الجاهزة للخصم <small>(تظهر للموظف كأزرار، وللزبون كقائمة أسعار)</small></label>
+      ${(cfg.presets || []).map((r, i) => `<div class="rw" style="grid-template-columns:1fr 130px 36px">
+        <input class="input" value="${JB.esc(r.label)}" placeholder="مثال: كشفية / وجبة / قصة شعر" oninput="progDraft.config.presets[${i}].label=this.value;progPreview()">
+        <input class="input ltr" inputmode="numeric" value="${r.amount ? JB.fmt(r.amount) : ""}" placeholder="25,000" oninput="progDraft.config.presets[${i}].amount=JB.parseAmount(this.value);this.value=this.value?JB.fmt(JB.parseAmount(this.value)):'';progPreview()">
+        <button type="button" onclick="progDraft.config.presets.splice(${i},1);renderProg()">✕</button></div>`).join("")}
+      <button type="button" class="btn sm soft" style="justify-self:start" onclick="(progDraft.config.presets=progDraft.config.presets||[]).push({label:'',amount:0});renderProg()">+ خدمة</button>
+      <small>يستطيع الموظف أيضاً خصم أي مبلغ آخر يدوياً.</small></div>
+    <div class="field"><label>مبالغ التعبئة السريعة <small>(مفصولة بفاصلة)</small></label>
+      <input class="input ltr" value="${(cfg.topups || []).join(", ")}" placeholder="10000, 25000, 50000, 100000"
+        oninput="progDraft.config.topups=this.value.split(/[,،\s]+/).map(JB.parseAmount).filter((n)=>n>0).slice(0,6)"></div>
+    <div class="field"><label>العملة</label><input class="input" value="${JB.esc(cfg.currency || "د.ع")}" maxlength="8" oninput="progDraft.config.currency=this.value;progPreview()"></div>`;
   else if (d.kind === "prepaid") cfgHtml = `
     <div class="grid2">
       <div class="field"><label>اسم الوحدة</label><input class="input" value="${JB.esc(cfg.unit || "")}" oninput="progDraft.config.unit=this.value;progPreview()" placeholder="وجبة / جلسة / غسلة"></div>
@@ -273,7 +286,7 @@ function renderProg() {
     <div class="two">
       <form id="pf" onsubmit="event.preventDefault();saveProg()">
         <div class="seg">${Object.entries(JB.KIND).map(([k, v]) => `<label><input type="radio" name="kind" value="${k}" ${d.kind === k ? "checked" : ""} ${d.pid ? "disabled" : ""} onchange="setKind('${k}')"><span>${v}</span></label>`).join("")}</div>
-        <div class="field"><label>اسم البرنامج</label><input class="input" required maxlength="60" value="${JB.esc(d.title)}" oninput="progDraft.title=this.value;progPreview()" placeholder="${d.kind === "stamps" ? "بطاقة القهوة" : d.kind === "prepaid" ? "باقة 5 وجبات" : "نقاط الولاء"}"></div>
+        <div class="field"><label>اسم البرنامج</label><input class="input" required maxlength="60" value="${JB.esc(d.title)}" oninput="progDraft.title=this.value;progPreview()" placeholder="${d.kind === "stamps" ? "بطاقة القهوة" : d.kind === "prepaid" ? "باقة 5 وجبات" : d.kind === "credit" ? "رصيد العيادة" : "نقاط الولاء"}"></div>
         <div class="field"><label>وصف قصير <small>(اختياري)</small></label><input class="input" maxlength="140" value="${JB.esc(d.description || "")}" oninput="progDraft.description=this.value"></div>
         ${cfgHtml}
         <div class="field"><label>آخر يوم للعرض <small>(اختياري — بعده يتوقف الخصم والإضافة)</small></label>
@@ -299,11 +312,15 @@ function setKind(k) { progDraft.kind = k; progDraft.config = JSON.parse(JSON.str
 function progPreview() {
   const d = progDraft, b = findB(d.bid);
   $("#pp").innerHTML = JB.cardVisual({ business: b, program: { kind: d.kind, title: d.title || "اسم البرنامج", config: d.config } },
-    { token: "x", number: 1, name: "اسم الزبون", balance: d.kind === "stamps" ? 2 : d.kind === "prepaid" ? (d.config.default_amount || 5) : 40 }, { noQr: true });
+    { token: "x", number: 1, name: "اسم الزبون", balance: d.kind === "stamps" ? 2 : d.kind === "prepaid" ? (d.config.default_amount || 5) : d.kind === "credit" ? 75000 : 40 }, { noQr: true });
 }
 async function saveProg() {
   const d = progDraft;
-  if (d.kind !== "prepaid") {
+  if (d.kind === "credit") {
+    d.config.presets = (d.config.presets || []).filter((r) => (r.label || "").trim() && +r.amount > 0).map((r) => ({ label: r.label.trim(), amount: +r.amount }));
+    d.config.currency = (d.config.currency || "د.ع").trim() || "د.ع";
+    if (!(d.config.topups || []).length) d.config.topups = [10000, 25000, 50000, 100000];
+  } else if (d.kind !== "prepaid") {
     const key = d.kind === "stamps" ? "at" : "cost";
     d.config.rewards = (d.config.rewards || []).filter((r) => r.label.trim() && +r[key] > 0).sort((a, b) => a[key] - b[key]);
     if (!d.config.rewards.length) { JB.toast("أضف مكافأة واحدة على الأقل", "bad"); return; }
@@ -340,7 +357,7 @@ async function customers(bid, pid, q = "") {
   const b = findB(bid), p = findP(bid, pid);
   const r = await JB.rpc("jb_admin_cards", { p_program: pid, p_search: q }, { auth: true });
   if (!r.ok) { JB.toast(JB.err(r.error), "bad"); return; }
-  const unit = p.kind === "stamps" ? "ختم" : p.kind === "points" ? "نقطة" : (p.config.unit || "");
+  const unit = p.kind === "stamps" ? "ختم" : p.kind === "points" ? "نقطة" : p.kind === "credit" ? JB.cur(p.config) : (p.config.unit || "");
   const f = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium" });
   openDlg(`
     <h2>زبائن ${JB.esc(b.name)} — ${JB.esc(p.title)}</h2>

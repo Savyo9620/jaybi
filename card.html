@@ -8,10 +8,10 @@
 <title>بطاقتي — جيبي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="jb.css?v=6">
-<script src="config.js?v=6"></script>
-<script src="qr.js?v=6"></script>
-<script src="jb.js?v=6"></script>
+<link rel="stylesheet" href="jb.css?v=7">
+<script src="config.js?v=7"></script>
+<script src="qr.js?v=7"></script>
+<script src="jb.js?v=7"></script>
 </head>
 <body>
 <div class="wrap">
@@ -90,6 +90,25 @@ function staffPanel(off) {
         <div class="stepper"><button onclick="step('topupAmt',-1,1,500)">−</button><output id="o-topupAmt">${topupAmt}</output><button onclick="step('topupAmt',1,1,500)">+</button></div>
         <button class="btn primary block" ${off ? "disabled" : ""} onclick="confirmThen('topup',()=>act('topup',{p_value:topupAmt}))" id="b-topup">إضافة ${topupAmt} ${unit}</button>
       </div>`;
+  } else if (program.kind === "credit") {
+    const ps = cfg.presets || [], tops = (cfg.topups && cfg.topups.length ? cfg.topups : [10000, 25000, 50000, 100000]);
+    body = `
+      <div class="sub-title">➖ خصم من الرصيد</div>
+      ${ps.length ? `<div class="presets">${ps.map((r, i) => `<button class="preset" id="b-p${i}" ${off || card.balance < +r.amount ? "disabled" : ""}
+          onclick="confirmThen('p${i}',()=>act('use',{p_reward:${i}}))"><b>${JB.esc(r.label)}</b><span>${JB.money(r.amount, cfg)}</span></button>`).join("")}</div>
+        <div class="muted center" style="font-size:12px;margin:8px 0 4px">أو مبلغ آخر</div>` : ""}
+      <input class="input money-input" id="useAmt" inputmode="numeric" placeholder="0" oninput="moneyHint('useAmt')">
+      <div class="money-hint" id="useAmt-h"></div>
+      <input class="input" id="useNote" maxlength="40" placeholder="ملاحظة (اختياري) — مثال: تحليل دم" style="margin-bottom:10px">
+      <button class="btn danger big block" id="b-use" ${off || card.balance <= 0 ? "disabled" : ""} onclick="creditUse()">خصم المبلغ</button>
+
+      <div class="panel" style="padding:14px;margin-top:14px;background:var(--cream)">
+        <div class="sub-title">➕ تعبئة الرصيد <small class="muted" style="font-weight:500">(بعد استلام المبلغ كاش)</small></div>
+        <div class="chips-row">${tops.map((a) => `<button onclick="setAmt('topAmt',${+a})">${JB.fmt(a)}</button>`).join("")}</div>
+        <input class="input money-input" id="topAmt" inputmode="numeric" placeholder="0" oninput="moneyHint('topAmt')">
+        <div class="money-hint" id="topAmt-h"></div>
+        <button class="btn primary big block" id="b-topup" ${off ? "disabled" : ""} onclick="creditTopup()">تعبئة الرصيد</button>
+      </div>`;
   } else {
     const cur = JB.esc(cfg.currency || "د.ع");
     body = `
@@ -140,12 +159,32 @@ function earn() {
   act("earn", { p_amount: amt });
 }
 
+/* رصيد نقدي */
+function moneyHint(id) {
+  const inp = document.getElementById(id), n = JB.parseAmount(inp.value);
+  inp.value = n ? JB.fmt(n) : "";
+  document.getElementById(id + "-h").textContent = n ? JB.money(n, data.program.config) : "";
+}
+function setAmt(id, n) { const i = document.getElementById(id); i.value = JB.fmt(n); moneyHint(id); }
+function creditUse() {
+  const n = JB.parseAmount(document.getElementById("useAmt").value);
+  if (!n) { JB.toast("اكتب المبلغ أولاً", "bad"); document.getElementById("useAmt").focus(); return; }
+  if (n > data.card.balance) { JB.toast(`الرصيد لا يكفي — المتاح ${JB.money(data.card.balance, data.program.config)}`, "bad"); return; }
+  const note = document.getElementById("useNote").value;
+  confirmThen("use", () => act("use", { p_amount: n, p_label: note || null }), `تأكيد خصم ${JB.money(n, data.program.config)}`);
+}
+function creditTopup() {
+  const n = JB.parseAmount(document.getElementById("topAmt").value);
+  if (!n) { JB.toast("اختر أو اكتب المبلغ أولاً", "bad"); return; }
+  confirmThen("topup", () => act("topup", { p_amount: n }), `تأكيد تعبئة ${JB.money(n, data.program.config)}`);
+}
+
 /* ضغطتان للعمليات الحساسة */
-function confirmThen(key, fn) {
+function confirmThen(key, fn, label) {
   const btn = document.getElementById("b-" + key);
   if (confirmKey !== key) {
     confirmKey = key; btn._txt = btn.innerHTML;
-    btn.classList.add("confirming"); btn.innerHTML = "اضغط مرة ثانية للتأكيد";
+    btn.classList.add("confirming"); btn.innerHTML = label ? `${label} — اضغط مرة ثانية` : "اضغط مرة ثانية للتأكيد";
     JB.vibrate(20);
     clearTimeout(confirmTimer);
     confirmTimer = setTimeout(() => { confirmKey = null; if (btn.isConnected) { btn.classList.remove("confirming"); btn.innerHTML = btn._txt; } }, 3500);
@@ -166,9 +205,13 @@ async function act(action, extra = {}) {
     if (action === "earn") { const i = document.getElementById("amount"); if (i) i.value = ""; }
     render();
     JB.vibrate(action === "stamp" || action === "earn" ? [30, 40, 30] : 40);
-    JB.toast(action === "earn" ? `+${JB.fmt(res.delta)} نقطة ✓` : DONE[action] || "تم", "ok");
+    const credit = data.program.kind === "credit";
+    JB.toast(credit && (action === "use" || action === "topup")
+      ? `${action === "use" ? "تم خصم" : "تمت تعبئة"} ${JB.money(Math.abs(res.delta), data.program.config)} ✓ — الرصيد ${JB.money(res.card.balance, data.program.config)}`
+      : action === "earn" ? `+${JB.fmt(res.delta)} نقطة ✓` : DONE[action] || "تم", "ok");
   } else {
     if (res.error === "BAD_PIN") { logout(true); }
+    if (res.error === "EMPTY" && data.program.kind === "credit") { render(); JB.toast(`الرصيد لا يكفي — المتاح ${JB.money(res.balance ?? data.card.balance, data.program.config)}`, "bad"); JB.vibrate(200); return; }
     render();
     JB.toast(JB.err(res.error), "bad"); JB.vibrate(200);
   }
@@ -184,7 +227,7 @@ async function history() {
   if (!res.items.length) { h.innerHTML = "<div>لا توجد عمليات بعد</div>"; return; }
   const f = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "short", timeStyle: "short" });
   h.innerHTML = res.items.map((i) => `<div class="${i.undone ? "undone" : ""}">
-    <span>${ACT_LABEL[i.action] || i.action}${i.label ? " · " + JB.esc(i.action === "undo" ? ACT_LABEL[i.label] || "" : i.label) : ""} (${i.delta > 0 ? "+" : ""}${i.delta}) ← ${JB.fmt(i.balance_after)}</span>
+    <span>${ACT_LABEL[i.action] || i.action}${i.label ? " · " + JB.esc(i.action === "undo" ? ACT_LABEL[i.label] || "" : i.label) : ""} (${i.delta > 0 ? "+" : ""}${JB.fmt(i.delta)}) ← ${data.program.kind === "credit" ? JB.money(i.balance_after, data.program.config) : JB.fmt(i.balance_after)}</span>
     <span class="muted">${f.format(new Date(i.at))}</span></div>`).join("");
 }
 

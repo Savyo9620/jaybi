@@ -109,3 +109,17 @@ a{color:inherit}
 .wallet-btn span{display:flex;flex-direction:column;line-height:1.15;text-align:left}
 .wallet-btn small{font-size:12px;font-weight:500;opacity:.85;direction:rtl;text-align:left}
 .wallet-btn:active{transform:scale(.98)}
+
+/* رصيد نقدي */
+.jb-money b{font-size:52px;letter-spacing:-.5px}
+.money-input{font-size:26px;font-weight:800;text-align:center;direction:ltr;letter-spacing:.5px}
+.money-hint{text-align:center;color:var(--muted);font-size:13px;margin:-4px 0 10px;min-height:18px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.preset{display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 8px;cursor:pointer;font:inherit}
+.preset b{font-size:15px} .preset span{color:var(--muted);font-size:13px;font-weight:700}
+.preset:disabled{opacity:.4;cursor:not-allowed}
+.preset.confirming span{color:#fff}
+.chips-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+.chips-row button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 12px;font-weight:800;cursor:pointer;font:inherit;font-weight:800;font-size:14px}
+.chips-row button:active{transform:scale(.97)}
+.sub-title{font-weight:800;margin:4px 0 8px;display:flex;align-items:center;gap:6px}

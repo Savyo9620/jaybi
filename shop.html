@@ -9,10 +9,10 @@
 <title>لوحة المحل — جيبي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="jb.css?v=6">
-<script src="config.js?v=6"></script>
-<script src="qr.js?v=6"></script>
-<script src="jb.js?v=6"></script>
+<link rel="stylesheet" href="jb.css?v=7">
+<script src="config.js?v=7"></script>
+<script src="qr.js?v=7"></script>
+<script src="jb.js?v=7"></script>
 <style>
   :root{--nav-h:68px}
   body{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px)}
@@ -172,7 +172,7 @@ const pinKey = "jb_pin_" + bid;
 let pin = JB.store.get(pinKey);
 let D = null, programFilter = "", searchQ = "", custTimer = null, msgTab = "all";
 const $ = (s) => document.querySelector(s);
-const UNIT = (p) => p.kind === "stamps" ? "ختم" : p.kind === "points" ? "نقطة" : (p.config.unit || "رصيد");
+const UNIT = (p) => p.kind === "stamps" ? "ختم" : p.kind === "points" ? "نقطة" : p.kind === "credit" ? JB.cur(p.config) : (p.config.unit || "رصيد");
 const sum = (k) => D.programs.reduce((s, p) => s + (p[k] || 0), 0);
 const fDate = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium" });
 const fDT = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "short", timeStyle: "short" });
@@ -434,6 +434,7 @@ function viewPrograms() {
     const line = (n, unit, label) => `<div class="rw"><span class="rw-n">${JB.fmt(n)} ${unit}</span><bdi>${JB.esc(label)}</bdi></div>`;
     const rules = p.kind === "stamps" ? rw.map((r) => line(r.at, "أختام", "🎁 " + r.label)).join("")
       : p.kind === "points" ? `<div class="rw"><span class="rw-n">كل ${JB.fmt(cfg.per_amount)} ${JB.esc(cfg.currency || "")}</span><bdi>= ${JB.fmt(cfg.points || 1)} نقطة</bdi></div>` + rw.map((r) => line(r.cost, "نقطة", "🎁 " + r.label)).join("")
+      : p.kind === "credit" ? (cfg.presets || []).map((r) => `<div class="rw"><span class="rw-n">${JB.esc(r.label)}</span><bdi>${JB.money(r.amount, cfg)}</bdi></div>`).join("")
       : `<div class="rw"><span class="rw-n">الوحدة</span><bdi>${JB.esc(cfg.unit || "رصيد")}</bdi></div>`;
     return `<div class="prog">
       <div class="prog-top"><div><b>${JB.esc(p.title)}</b><div class="muted" style="font-size:13px">${JB.KIND[p.kind]}${p.expires_at ? " · ينتهي " + fDate.format(new Date(p.expires_at)) : ""}</div></div>
@@ -457,6 +458,7 @@ function viewActivity() {
   loadActivity("#actAll", 30);
 }
 const ACT = { stamp: "ختم", redeem: "مكافأة 🎁", use: "خصم", topup: "تعبئة", earn: "نقاط", undo: "تراجع" };
+const ACT_CREDIT = { use: "خصم من الرصيد", topup: "تعبئة رصيد 💵" };
 async function loadActivity(sel, limit) {
   const r = await JB.rpc("jb_shop_activity", { p_business: bid, p_pin: pin });
   const el = $(sel); if (!el) return;
@@ -464,8 +466,8 @@ async function loadActivity(sel, limit) {
   if (!r.items.length) { el.innerHTML = `<div class="empty">لا توجد عمليات بعد</div>`; return; }
   el.innerHTML = r.items.slice(0, limit).map((i) => `<a class="row ${i.undone ? "undone" : ""}" href="card.html?k=${encodeURIComponent(i.token)}">
     ${avatar(i.name, i.number)}
-    <div class="mid"><b>${JB.esc(i.name)}</b><small>${ACT[i.action] || i.action}${i.label && i.action !== "undo" ? " · " + JB.esc(i.label) : ""} · ${fDT.format(new Date(i.at))}</small></div>
-    <div class="end"><b style="color:${i.delta > 0 ? "var(--ok)" : "var(--ink)"}">${i.delta > 0 ? "+" : ""}${JB.fmt(i.delta)}</b></div></a>`).join("");
+    <div class="mid"><b>${JB.esc(i.name)}</b><small>${(i.kind === "credit" && ACT_CREDIT[i.action]) || ACT[i.action] || i.action}${i.label && i.action !== "undo" ? " · " + JB.esc(i.label) : ""} · ${fDT.format(new Date(i.at))}</small></div>
+    <div class="end"><b style="color:${i.delta > 0 ? "var(--ok)" : "var(--ink)"}">${i.delta > 0 ? "+" : ""}${JB.fmt(i.delta)}</b>${i.kind === "credit" ? "<small>د.ع</small>" : ""}</div></a>`).join("");
 }
 
 /* ===================== المسح ===================== */

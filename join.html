@@ -8,10 +8,10 @@
 <title>احصل على بطاقتك — جيبي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="jb.css?v=6">
-<script src="config.js?v=6"></script>
-<script src="qr.js?v=6"></script>
-<script src="jb.js?v=6"></script>
+<link rel="stylesheet" href="jb.css?v=7">
+<script src="config.js?v=7"></script>
+<script src="qr.js?v=7"></script>
+<script src="jb.js?v=7"></script>
 </head>
 <body>
 <div class="wrap">
@@ -35,6 +35,7 @@ async function load() {
     const first = (cfg.rewards || [])[0];
     pitch = first ? `اجمع ${first.at} أختام واحصل على <b>${JB.esc(first.label)}</b>` : "اجمع الأختام مع كل زيارة";
   } else if (p.kind === "prepaid") pitch = `رصيدك من ${JB.esc(cfg.unit || "الخدمات")} محفوظ في هاتفك`;
+  else if (p.kind === "credit") pitch = "ادفع مقدماً — ورصيدك بالدينار محفوظ في هاتفك ويُخصم مع كل زيارة";
   else pitch = `كل ${JB.fmt(cfg.per_amount)} ${JB.esc(cfg.currency || "د.ع")} = ${JB.fmt(cfg.points || 1)} نقطة`;
 
   let html = JB.cardVisual(info, null, { noQr: true });
