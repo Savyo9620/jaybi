@@ -63,7 +63,7 @@ function render() {
 
   document.getElementById("app").innerHTML = html;
   document.getElementById("foot").innerHTML = staff
-    ? `وضع الموظف — ${JB.esc(business.name)} · <button class="btn ghost" onclick="logout()">خروج</button>`
+    ? `وضع الموظف — ${JB.esc(business.name)} · <a class="btn ghost" href="shop.html?b=${business.id}">لوحة المحل</a> · <button class="btn ghost" onclick="logout()">خروج</button>`
     : `<button class="btn ghost" onclick="showPin()">دخول الموظف</button>`;
   if (staff && program.kind === "points") updatePointsPreview();
 }

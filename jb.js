@@ -100,10 +100,15 @@
     const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
     try {
       const r = await fetch(`${C.SUPABASE_URL}/storage/v1/object/jb-logos/${path}`, {
-        method: "POST", headers: { apikey: C.SUPABASE_KEY, Authorization: "Bearer " + token, "Content-Type": file.type || "image/png", "x-upsert": "true" },
+        method: "POST", headers: { apikey: C.SUPABASE_KEY, Authorization: "Bearer " + token, "Content-Type": file.type || "image/png" },
         body: file
       });
-      if (!r.ok) return { ok: false, error: "تعذّر رفع الشعار" };
+      if (!r.ok) {
+        let msg = ""; try { const j = await r.json(); msg = j.message || j.error || ""; } catch (e) {}
+        if (/bucket not found/i.test(msg)) return { ok: false, error: "مجلد الشعارات غير موجود — شغّل ملف التحديث في SQL Editor" };
+        if (/row-level security|unauthorized|403/i.test(msg + r.status)) return { ok: false, error: "لا توجد صلاحية رفع — شغّل ملف التحديث في SQL Editor" };
+        return { ok: false, error: "تعذّر رفع الشعار" + (msg ? ": " + msg : "") };
+      }
       return { ok: true, url: `${C.SUPABASE_URL}/storage/v1/object/public/jb-logos/${path}` };
     } catch (e) { return { ok: false, error: JB.ERR.NET }; }
   };
@@ -197,6 +202,31 @@
         <span><small>إضافة إلى</small>Google Wallet</span></a>` : "";
     if (!apple && !google) return "";
     return `<div class="wallet-row">${android ? google + apple : apple + google}</div>`;
+  };
+
+
+  /* ملصق باركود المحل للطباعة (A5) */
+  JB.openPoster = function (b, p) {
+  const url = JB.base + "join.html?j=" + p.join_code;
+  const bg = JB.safeColor(b.color_bg, "#5b1220"), fg = JB.safeColor(b.color_fg, "#fff"), ac = JB.safeColor(b.color_accent, "#e8c26a");
+  const logo = JB.safeUrl(b.logo_url);
+  const w = window.open("", "_blank");
+  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${JB.esc(b.name)} — باركود</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;800&display=swap" rel="stylesheet">
+  <style>@page{size:A5;margin:0}*{box-sizing:border-box;margin:0}body{font-family:Tajawal,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .p{width:148mm;height:210mm;background:${bg};color:${fg};display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14mm 12mm 9mm;text-align:center;margin:auto}
+  img{width:30mm;height:30mm;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1mm ${ac}}
+  h1{font-size:30pt;margin-top:4mm} h2{font-size:15pt;font-weight:500;opacity:.9}
+  .q{background:#fff;border-radius:6mm;padding:5mm;width:78mm} .q svg{width:100%;display:block}
+  .cta{font-size:18pt;font-weight:800;color:${ac}} .s{font-size:11pt;opacity:.85}
+  .f{font-size:9pt;opacity:.7;direction:ltr}
+  .bar{position:fixed;top:10px;left:10px} @media print{.bar{display:none}}</style></head>
+  <body><div class="bar"><button onclick="print()" style="font-size:16px;padding:8px 16px">طباعة</button></div>
+  <div class="p"><div>${logo ? `<img src="${JB.esc(logo)}">` : ""}<h1>${JB.esc(b.name)}</h1><h2>${JB.esc(p.title)}</h2></div>
+  <div class="q">${window.jbQR(url, { level: "M" })}</div>
+  <div><div class="cta">امسح الباركود واحصل على بطاقتك</div><div class="s">بكاميرا هاتفك — بدون تطبيق</div></div>
+  <div class="f">جيبي · Jaybi</div></div></body></html>`);
+  w.document.close();
   };
 
   /* بطاقاتي على هذا الجهاز */

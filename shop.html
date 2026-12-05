@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f8f4ee">
+<title>لوحة المحل — جيبي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="jb.css">
+<script src="config.js"></script>
+<script src="qr.js"></script>
+<script src="jb.js"></script>
+<style>
+  .wrap{max-width:640px}
+  .shop-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .shop-head img,.shop-head .ph{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px var(--ac,#e8c26a)}
+  .shop-head .ph{display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff}
+  .shop-head h1{margin:0;font-size:22px;line-height:1.2}
+  .shop-head small{color:var(--muted)}
+  .shop-head .out{margin-inline-start:auto}
+  .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+  .tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+  .tile b{display:block;font-size:28px;font-variant-numeric:tabular-nums;line-height:1.1}
+  .tile span{color:var(--muted);font-size:13px}
+  .scan{width:100%;margin-bottom:14px}
+  .scan svg{width:24px;height:24px}
+  .sec{margin-top:18px}
+  .sec h2{font-size:17px;margin:0 0 10px}
+  .prog{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+  .prog .row1{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .prog .t{font-weight:800} .prog .k{font-size:12px;background:var(--cream);border-radius:99px;padding:2px 8px;color:var(--muted)}
+  .prog .n{color:var(--muted);font-size:13px;margin:6px 0 10px}
+  .prog .acts{display:flex;gap:6px;flex-wrap:wrap}
+  .cust{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;text-decoration:none}
+  .cust .num{width:44px;height:44px;border-radius:12px;background:var(--cream);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+  .cust .mid{flex:1;min-width:0}
+  .cust .mid b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cust .mid small{color:var(--muted)}
+  .cust .bal{font-weight:800;font-size:18px;text-align:center;min-width:54px}
+  .cust .bal small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
+  .act{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .act.undone{opacity:.45;text-decoration:line-through}
+  .tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
+  .tabs button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  /* الماسح */
+  #scanner{position:fixed;inset:0;background:#000;z-index:40;display:flex;flex-direction:column}
+  #scanner video{flex:1;width:100%;object-fit:cover}
+  #scanner .frame{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+  #scanner .frame div{width:min(70vw,300px);aspect-ratio:1;border:3px solid #fff;border-radius:24px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+  #scanner .bar{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));display:grid;place-items:center;gap:10px;color:#fff;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="app"><div class="msg">جارِ التحميل…</div></div>
+  <div class="footer"><a href="./">جيبي · Jaybi</a></div>
+</div>
+<div id="scanner" hidden>
+  <video id="cam" playsinline muted></video>
+  <div class="frame"><div></div></div>
+  <div class="bar"><b>وجّه الكاميرا نحو باركود بطاقة الزبون</b><button class="btn soft" onclick="stopScan()">إغلاق</button></div>
+</div>
+
+<script>
+const bid = JB.param("b").trim();
+const pinKey = "jb_pin_" + bid;
+let pin = JB.store.get(pinKey);
+let D = null, programFilter = "", searchQ = "", custTimer = null;
+const $ = (s) => document.querySelector(s);
+const UNIT = (p) => p.kind === "stamps" ? "ختم" : p.kind === "points" ? "نقطة" : (p.config.unit || "رصيد");
+
+async function start() {
+  if (!/^[0-9a-f-]{36}$/i.test(bid)) { $("#app").innerHTML = `<div class="msg">هذا الرابط غير صحيح</div>`; return; }
+  if (pin) return load();
+  const r = await JB.rpc("jb_shop_public", { p_business: bid });
+  if (!r.ok) { $("#app").innerHTML = `<div class="msg">${r.error === "NOT_FOUND" ? "هذا المحل غير موجود أو موقوف" : JB.err(r.error)}</div>`; return; }
+  loginView(r.business);
+}
+
+function headHTML(b, withOut) {
+  const logo = JB.safeUrl(b.logo_url), ac = JB.safeColor(b.color_accent, "#e8c26a");
+  return `<div class="shop-head" style="--ac:${ac}">
+    ${logo ? `<img src="${JB.esc(logo)}" alt="">` : `<div class="ph" style="background:${JB.safeColor(b.color_bg, "#333")}">${JB.esc(b.name.charAt(0))}</div>`}
+    <div><h1>${JB.esc(b.name)}</h1><small>لوحة المحل</small></div>
+    ${withOut ? `<button class="btn sm soft out" onclick="logout()">خروج</button>` : ""}
+  </div>`;
+}
+
+function loginView(b) {
+  $("#app").innerHTML = headHTML(b, false) + `
+    <form class="panel" onsubmit="event.preventDefault();login()">
+      <h2 class="center">دخول صاحب المحل</h2>
+      <p class="center muted" style="margin:0 0 14px;font-size:14px">أدخل الرقم السري للمحل. يُحفظ على هذا الجهاز فقط،<br>ويصبح الهاتف جاهزاً لمسح بطاقات الزبائن.</p>
+      <div class="stack">
+        <input id="pinIn" class="input pin-input" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" required>
+        <button class="btn primary big block" id="lb">دخول</button>
+      </div>
+    </form>`;
+  setTimeout(() => $("#pinIn").focus(), 50);
+}
+async function login() {
+  const v = $("#pinIn").value.trim(); if (!v) return;
+  $("#lb").disabled = true;
+  const r = await JB.rpc("jb_shop_overview", { p_business: bid, p_pin: v });
+  $("#lb").disabled = false;
+  if (!r.ok) { JB.toast(JB.err(r.error), "bad"); JB.vibrate(200); $("#pinIn").select(); return; }
+  pin = v; JB.store.set(pinKey, v);
+  D = r; render();
+}
+function logout() { JB.store.del(pinKey); pin = null; D = null; start(); }
+
+async function load() {
+  const r = await JB.rpc("jb_shop_overview", { p_business: bid, p_pin: pin });
+  if (!r.ok) {
+    if (r.error === "BAD_PIN") { JB.store.del(pinKey); pin = null; JB.toast("تغيّر الرقم السري — أدخل الرقم الجديد", "bad"); return start(); }
+    $("#app").innerHTML = `<div class="msg">${JB.err(r.error)}<br><br><button class="btn soft" onclick="load()">إعادة المحاولة</button></div>`;
+    return;
+  }
+  D = r; render();
+}
+
+const SCAN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>';
+
+function render() {
+  const P = D.programs, sum = (k) => P.reduce((s, p) => s + (p[k] || 0), 0);
+  const canScan = "BarcodeDetector" in window && navigator.mediaDevices;
+  $("#app").innerHTML = headHTML(D.business, true) + `
+    <button class="btn brand big scan" onclick="${canScan ? "startScan()" : "scanHelp()"}">${SCAN_ICON} مسح بطاقة زبون</button>
+    <div class="tiles">
+      <div class="tile"><b>${JB.fmt(sum("visits_today"))}</b><span>عمليات اليوم</span></div>
+      <div class="tile"><b>${JB.fmt(sum("visits_7d"))}</b><span>عمليات آخر 7 أيام</span></div>
+      <div class="tile"><b>${JB.fmt(sum("cards"))}</b><span>زبون${sum("new_7d") ? ` · <b style="display:inline;font-size:13px;color:var(--ok)">+${sum("new_7d")} هذا الأسبوع</b>` : ""}</span></div>
+      <div class="tile"><b>${JB.fmt(sum("rewards_30d"))}</b><span>مكافأة آخر 30 يوماً</span></div>
+    </div>
+
+    <div class="sec"><h2>البرامج</h2>
+      ${P.length ? P.map((p) => `<div class="prog">
+        <div class="row1"><span class="t">${JB.esc(p.title)}</span><span class="k">${JB.KIND[p.kind]}${p.active ? "" : " · موقوف"}</span></div>
+        <div class="n">${JB.fmt(p.cards)} زبون · ${JB.fmt(p.visits_7d)} عملية هذا الأسبوع${p.expires_at ? " · ينتهي " + new Date(p.expires_at).toLocaleDateString("ar-IQ") : ""}</div>
+        <div class="acts">
+          <button class="btn sm brand" onclick="poster('${p.id}')">طباعة باركود المحل</button>
+          <button class="btn sm soft" onclick="copyJoin('${p.join_code}')">نسخ رابط الانضمام</button>
+        </div></div>`).join("") : `<div class="panel muted center">لا توجد برامج بعد — تواصل مع جيبي</div>`}
+    </div>
+
+    <div class="sec"><h2>الزبائن</h2>
+      ${P.length > 1 ? `<div class="tabs"><button class="${programFilter ? "" : "on"}" onclick="setFilter('')">الكل</button>${P.map((p) =>
+        `<button class="${programFilter === p.id ? "on" : ""}" onclick="setFilter('${p.id}')">${JB.esc(p.title)}</button>`).join("")}</div>` : ""}
+      <input class="input" id="q" placeholder="بحث بالاسم أو الهاتف أو رقم البطاقة" value="${JB.esc(searchQ)}" oninput="onSearch(this.value)" style="margin-bottom:10px">
+      <div id="custs"><div class="muted">…</div></div>
+    </div>
+
+    <div class="sec"><h2>آخر العمليات</h2><div id="acts" class="panel" style="padding:4px 14px"><div class="muted" style="padding:10px 0">…</div></div></div>`;
+  loadCustomers(); loadActivity();
+}
+
+function setFilter(id) { programFilter = id; render(); }
+function onSearch(v) { searchQ = v; clearTimeout(custTimer); custTimer = setTimeout(loadCustomers, 300); }
+
+async function loadCustomers() {
+  const r = await JB.rpc("jb_shop_cards", { p_business: bid, p_pin: pin, p_program: programFilter || null, p_search: searchQ.trim() || null });
+  const el = $("#custs"); if (!el) return;
+  if (!r.ok) { el.innerHTML = `<div class="muted">${JB.err(r.error)}</div>`; return; }
+  if (!r.items.length) { el.innerHTML = `<div class="panel muted center">${searchQ ? "لا نتائج" : "لا يوجد زبائن بعد — اطبع باركود المحل وعلّقه"}</div>`; return; }
+  const f = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium" });
+  const progs = Object.fromEntries(D.programs.map((p) => [p.id, p]));
+  el.innerHTML = r.items.map((c) => {
+    const p = progs[c.program_id] || { kind: c.kind, config: {} };
+    return `<a class="cust" href="card.html?k=${encodeURIComponent(c.token)}">
+      <div class="num">${String(c.number).padStart(3, "0")}</div>
+      <div class="mid"><b>${JB.esc(c.name)}</b><small>${D.programs.length > 1 ? JB.esc(c.program) + " · " : ""}${c.last_visit_at ? "آخر زيارة " + f.format(new Date(c.last_visit_at)) : "لم يزر بعد"}${c.phone ? " · " + JB.esc(c.phone) : ""}</small></div>
+      <div class="bal">${JB.fmt(c.balance)}<small>${JB.esc(UNIT(p))}</small></div></a>`;
+  }).join("");
+}
+
+const ACT = { stamp: "ختم", redeem: "مكافأة 🎁", use: "خصم", topup: "تعبئة", earn: "نقاط", undo: "تراجع" };
+async function loadActivity() {
+  const r = await JB.rpc("jb_shop_activity", { p_business: bid, p_pin: pin });
+  const el = $("#acts"); if (!el) return;
+  if (!r.ok) { el.innerHTML = `<div class="muted" style="padding:10px 0">${JB.err(r.error)}</div>`; return; }
+  if (!r.items.length) { el.innerHTML = `<div class="muted" style="padding:10px 0">لا توجد عمليات بعد</div>`; return; }
+  const f = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "short", timeStyle: "short" });
+  el.innerHTML = r.items.map((i) => `<div class="act ${i.undone ? "undone" : ""}">
+    <span><b>${JB.esc(i.name)}</b> · ${ACT[i.action] || i.action}${i.label && i.action !== "undo" ? " " + JB.esc(i.label) : ""} (${i.delta > 0 ? "+" : ""}${JB.fmt(i.delta)})</span>
+    <span class="muted">${f.format(new Date(i.at))}</span></div>`).join("");
+}
+
+function poster(pid) { JB.openPoster(D.business, D.programs.find((p) => p.id === pid)); }
+function copyJoin(code) {
+  const url = JB.base + "join.html?j=" + code;
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => JB.toast("تم نسخ الرابط", "ok"), () => prompt("رابط الانضمام:", url));
+}
+
+/* ---------- الماسح داخل الصفحة (أندرويد/Chrome). في الآيفون نستخدم كاميرا الهاتف ---------- */
+let stream = null, scanning = false;
+function scanHelp() {
+  alert("افتح كاميرا الهاتف ووجّهها نحو باركود بطاقة الزبون، ثم اضغط الرابط الذي يظهر.\nبما أنك سجّلت الدخول هنا، ستفتح البطاقة مباشرة بوضع الموظف.");
+}
+async function startScan() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+  } catch (e) { JB.toast("لم يُسمح باستخدام الكاميرا", "bad"); return scanHelp(); }
+  const v = $("#cam"); v.srcObject = stream; await v.play();
+  $("#scanner").hidden = false; scanning = true;
+  const det = new BarcodeDetector({ formats: ["qr_code"] });
+  const tick = async () => {
+    if (!scanning) return;
+    try {
+      const codes = await det.detect(v);
+      for (const c of codes) {
+        const m = /card\.html\?k=([a-z0-9]+)/i.exec(c.rawValue || "");
+        if (m) { JB.vibrate(40); stopScan(); location.href = "card.html?k=" + m[1]; return; }
+        if (c.rawValue) JB.toast("هذا ليس باركود بطاقة جيبي", "bad");
+      }
+    } catch (e) {}
+    setTimeout(tick, 250);
+  };
+  tick();
+}
+function stopScan() {
+  scanning = false; $("#scanner").hidden = true;
+  if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+}
+
+start();
+</script>
+</body>
+</html>

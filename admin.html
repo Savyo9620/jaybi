@@ -126,6 +126,7 @@ function bizHTML(b) {
       <div class="acts">
         <button class="btn sm soft" onclick="editBiz('${b.id}')">تعديل</button>
         <button class="btn sm soft" onclick="setPin('${b.id}')">الرقم السري</button>
+        <button class="btn sm soft" onclick="ownerLink('${b.id}')">رابط صاحب المحل</button>
         <button class="btn sm primary" onclick="editProg('${b.id}')">+ برنامج</button>
       </div>
     </div>
@@ -159,7 +160,7 @@ function editBiz(id) {
         <div class="field"><label>الشعار</label>
           <input type="file" accept="image/*" onchange="upLogo(this)">
           <input class="input ltr" name="logo_url" value="${JB.esc(b.logo_url || "")}" placeholder="أو الصق رابط الصورة https://…">
-          <small>يفضّل صورة مربعة بخلفية — 512×512 أو أكبر</small></div>
+          <small>أي صورة PNG أو JPG — تُقصّ مربعاً من المنتصف وتتحوّل تلقائياً إلى 660×660</small></div>
         <div class="field"><label>الألوان</label>
           <div class="colors">
             <div><small>الخلفية</small><input type="color" name="color_bg" value="${b.color_bg}"></div>
@@ -203,7 +204,7 @@ async function upLogo(inp) {
   if (f.size > 2 * 1024 * 1024) { JB.toast("الصورة أكبر من 2 ميغا", "bad"); return; }
   JB.toast("جارِ تجهيز الشعار…");
   let png;
-  try { png = await toSquarePng(f, 512); } catch (e) { JB.toast("تعذّرت قراءة الصورة", "bad"); return; }
+  try { png = await toSquarePng(f, 660); } catch (e) { JB.toast("تعذّرت قراءة الصورة", "bad"); return; }
   const r = await JB.uploadLogo(png);
   if (!r.ok) { JB.toast(r.error, "bad"); return; }
   $("#bf [name=logo_url]").value = r.url; bizPreview(); JB.toast("تم رفع الشعار", "ok");
@@ -317,28 +318,21 @@ async function saveProg() {
 }
 
 /* ---------------- باركود المحل (للطباعة) ---------------- */
-function poster(bid, pid) {
-  const b = findB(bid), p = findP(bid, pid);
-  const url = JB.base + "join.html?j=" + p.join_code;
-  const bg = JB.safeColor(b.color_bg, "#5b1220"), fg = JB.safeColor(b.color_fg, "#fff"), ac = JB.safeColor(b.color_accent, "#e8c26a");
-  const logo = JB.safeUrl(b.logo_url);
-  const w = window.open("", "_blank");
-  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${JB.esc(b.name)} — باركود</title>
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;800&display=swap" rel="stylesheet">
-  <style>@page{size:A5;margin:0}*{box-sizing:border-box;margin:0}body{font-family:Tajawal,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .p{width:148mm;height:210mm;background:${bg};color:${fg};display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14mm 12mm 9mm;text-align:center;margin:auto}
-  img{width:30mm;height:30mm;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1mm ${ac}}
-  h1{font-size:30pt;margin-top:4mm} h2{font-size:15pt;font-weight:500;opacity:.9}
-  .q{background:#fff;border-radius:6mm;padding:5mm;width:78mm} .q svg{width:100%;display:block}
-  .cta{font-size:18pt;font-weight:800;color:${ac}} .s{font-size:11pt;opacity:.85}
-  .f{font-size:9pt;opacity:.7;direction:ltr}
-  .bar{position:fixed;top:10px;left:10px} @media print{.bar{display:none}}</style></head>
-  <body><div class="bar"><button onclick="print()" style="font-size:16px;padding:8px 16px">طباعة</button></div>
-  <div class="p"><div>${logo ? `<img src="${JB.esc(logo)}">` : ""}<h1>${JB.esc(b.name)}</h1><h2>${JB.esc(p.title)}</h2></div>
-  <div class="q">${window.jbQR(url, { level: "M" })}</div>
-  <div><div class="cta">امسح الباركود واحصل على بطاقتك</div><div class="s">بكاميرا هاتفك — بدون تطبيق</div></div>
-  <div class="f">جيبي · Jaybi</div></div></body></html>`);
-  w.document.close();
+function poster(bid, pid) { JB.openPoster(findB(bid), findP(bid, pid)); }
+
+/* ---------------- رابط صاحب المحل ---------------- */
+function ownerLink(id) {
+  const b = findB(id), url = JB.base + "shop.html?b=" + id;
+  openDlg(`
+    <h2>رابط صاحب المحل — ${JB.esc(b.name)}</h2>
+    <p class="muted" style="margin-top:-6px">أرسل هذا الرابط لصاحب المحل مع الرقم السري. يرى منه زبائنه وإحصائياته ويطبع باركود المحل،
+      وبعد الدخول مرة واحدة يصبح هاتفه جاهزاً لمسح بطاقات الزبائن.</p>
+    <input class="input ltr" readonly value="${url}" onclick="this.select()">
+    <div class="dlg-foot">
+      <button class="btn primary" onclick="navigator.clipboard.writeText('${url}').then(()=>JB.toast('تم نسخ الرابط','ok'))">نسخ الرابط</button>
+      <a class="btn soft" href="${url}" target="_blank" style="text-decoration:none">فتح</a>
+      <button class="btn soft" onclick="closeDlg()">إغلاق</button>
+    </div>`);
 }
 
 /* ---------------- الزبائن ---------------- */
