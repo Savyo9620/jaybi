@@ -36,7 +36,10 @@
     TOO_OLD: "لا يمكن التراجع عن عملية مضى عليها أكثر من 24 ساعة",
     NOT_ADMIN: "هذا الحساب ليس مديراً",
     BAD_PIN_FORMAT: "الرقم السري من 4 إلى 10 أرقام",
-    AUTH: "انتهت الجلسة — سجّل الدخول من جديد"
+    AUTH: "انتهت الجلسة — سجّل الدخول من جديد",
+    BAD_MESSAGE: "الرسالة يجب أن تكون بين حرفين و200 حرف",
+    MSG_LIMIT: "وصلت للحد: 3 رسائل كل 24 ساعة",
+    BAD_LOCATION: "الموقع غير صحيح"
   };
   JB.err = (e) => JB.ERR[e] || "حدث خطأ غير متوقع";
 
@@ -205,28 +208,11 @@
   };
 
 
-  /* ملصق باركود المحل للطباعة (A5) */
+  /* صفحة باركود المحل للطباعة (A5) — صفحة مستقلة، بدون نوافذ منبثقة */
+  JB.posterUrl = (p) => JB.base + "poster.html?j=" + encodeURIComponent(p.join_code);
   JB.openPoster = function (b, p) {
-  const url = JB.base + "join.html?j=" + p.join_code;
-  const bg = JB.safeColor(b.color_bg, "#5b1220"), fg = JB.safeColor(b.color_fg, "#fff"), ac = JB.safeColor(b.color_accent, "#e8c26a");
-  const logo = JB.safeUrl(b.logo_url);
-  const w = window.open("", "_blank");
-  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${JB.esc(b.name)} — باركود</title>
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;800&display=swap" rel="stylesheet">
-  <style>@page{size:A5;margin:0}*{box-sizing:border-box;margin:0}body{font-family:Tajawal,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .p{width:148mm;height:210mm;background:${bg};color:${fg};display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14mm 12mm 9mm;text-align:center;margin:auto}
-  img{width:30mm;height:30mm;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1mm ${ac}}
-  h1{font-size:30pt;margin-top:4mm} h2{font-size:15pt;font-weight:500;opacity:.9}
-  .q{background:#fff;border-radius:6mm;padding:5mm;width:78mm} .q svg{width:100%;display:block}
-  .cta{font-size:18pt;font-weight:800;color:${ac}} .s{font-size:11pt;opacity:.85}
-  .f{font-size:9pt;opacity:.7;direction:ltr}
-  .bar{position:fixed;top:10px;left:10px} @media print{.bar{display:none}}</style></head>
-  <body><div class="bar"><button onclick="print()" style="font-size:16px;padding:8px 16px">طباعة</button></div>
-  <div class="p"><div>${logo ? `<img src="${JB.esc(logo)}">` : ""}<h1>${JB.esc(b.name)}</h1><h2>${JB.esc(p.title)}</h2></div>
-  <div class="q">${window.jbQR(url, { level: "M" })}</div>
-  <div><div class="cta">امسح الباركود واحصل على بطاقتك</div><div class="s">بكاميرا هاتفك — بدون تطبيق</div></div>
-  <div class="f">جيبي · Jaybi</div></div></body></html>`);
-  w.document.close();
+    const w = window.open(JB.posterUrl(p), "_blank");
+    if (!w) location.href = JB.posterUrl(p);
   };
 
   /* بطاقاتي على هذا الجهاز */

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>باركود المحل — جيبي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;800&display=swap" rel="stylesheet">
+<script src="config.js?v=5"></script>
+<script src="qr.js?v=5"></script>
+<script src="jb.js?v=5"></script>
+<style>
+  @page{size:A5;margin:0}
+  *{box-sizing:border-box;margin:0}
+  html,body{background:#e9e4dc}
+  body{font-family:Tajawal,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;min-height:100vh}
+  .bar{display:flex;gap:8px;justify-content:center;padding:14px}
+  .bar button,.bar a{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;background:#1e1a17;color:#fff;text-decoration:none}
+  .bar a{background:#fff;color:#1e1a17}
+  .sheet{width:148mm;max-width:100%;aspect-ratio:148/210;margin:0 auto 24px;box-shadow:0 20px 50px -20px rgba(0,0,0,.4)}
+  .p{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9% 8% 6%;text-align:center}
+  .p img{width:20%;aspect-ratio:1;border-radius:50%;object-fit:cover}
+  .p h1{font-size:clamp(22px,6vw,40px);margin-top:3%}
+  .p h2{font-size:clamp(14px,3vw,20px);font-weight:500;opacity:.9}
+  .q{background:#fff;border-radius:16px;padding:3.5%;width:53%}
+  .q svg{width:100%;display:block}
+  .cta{font-size:clamp(16px,3.6vw,24px);font-weight:800}
+  .s{font-size:clamp(12px,2.2vw,15px);opacity:.85}
+  .f{font-size:12px;opacity:.7;direction:ltr}
+  .msg{padding:60px 20px;text-align:center;color:#7b716a}
+  @media print{
+    html,body{background:none}
+    .bar{display:none}
+    .sheet{width:148mm;height:210mm;max-width:none;aspect-ratio:auto;margin:0;box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<div class="bar"><button onclick="print()">طباعة</button><a href="javascript:history.back()">رجوع</a></div>
+<div id="app"><div class="msg">جارِ التحميل…</div></div>
+<script>
+(async () => {
+  const code = JB.param("j").trim().toLowerCase();
+  const r = code ? await JB.rpc("jb_join_info", { p_join: code }) : { ok: false, error: "NOT_FOUND" };
+  if (!r.ok) { document.getElementById("app").innerHTML = `<div class="msg">${r.error === "NOT_FOUND" ? "هذا الرابط غير صحيح" : JB.err(r.error)}</div>`; return; }
+  const b = r.business, p = r.program;
+  const bg = JB.safeColor(b.color_bg, "#5b1220"), fg = JB.safeColor(b.color_fg, "#fff"), ac = JB.safeColor(b.color_accent, "#e8c26a");
+  const logo = JB.safeUrl(b.logo_url);
+  const url = JB.base + "join.html?j=" + code;
+  document.title = `${b.name} — باركود المحل`;
+  document.getElementById("app").innerHTML = `
+    <div class="sheet"><div class="p" style="background:${bg};color:${fg}">
+      <div>${logo ? `<img src="${JB.esc(logo)}" alt="" style="box-shadow:0 0 0 4px ${ac}">` : ""}
+        <h1>${JB.esc(b.name)}</h1><h2>${JB.esc(p.title)}</h2></div>
+      <div class="q">${window.jbQR(url, { level: "M" })}</div>
+      <div><div class="cta" style="color:${ac}">امسح الباركود واحصل على بطاقتك</div><div class="s">بكاميرا هاتفك — بدون تطبيق</div></div>
+      <div class="f">جيبي · Jaybi</div>
+    </div></div>`;
+})();
+</script>
+</body>
+</html>

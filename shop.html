@@ -8,10 +8,10 @@
 <title>لوحة المحل — جيبي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="jb.css">
-<script src="config.js"></script>
-<script src="qr.js"></script>
-<script src="jb.js"></script>
+<link rel="stylesheet" href="jb.css?v=5">
+<script src="config.js?v=5"></script>
+<script src="qr.js?v=5"></script>
+<script src="jb.js?v=5"></script>
 <style>
   .wrap{max-width:640px}
   .shop-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
@@ -45,6 +45,15 @@
   .tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
   .tabs button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-weight:700;cursor:pointer;white-space:nowrap}
   .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .msgbox h3{margin:0 0 4px;font-size:17px}
+  .msgbox p.hint{margin:0 0 10px;color:var(--muted);font-size:13px}
+  .msgbox textarea{width:100%;min-height:88px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px}
+  .msgbox textarea:focus{outline:none;border-color:var(--ink)}
+  .msgbox .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:4px 2px 10px}
+  .msgbox .hist div{padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .msgbox .hist small{color:var(--muted);display:block}
+  .geo-state{background:var(--cream);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+  .geo-state a{color:var(--brand-ink)}
   /* الماسح */
   #scanner{position:fixed;inset:0;background:#000;z-index:40;display:flex;flex-direction:column}
   #scanner video{flex:1;width:100%;object-fit:cover}
@@ -136,12 +145,36 @@ function render() {
       <div class="tile"><b>${JB.fmt(sum("rewards_30d"))}</b><span>مكافأة آخر 30 يوماً</span></div>
     </div>
 
+    <div class="sec"><h2>الرسائل</h2>
+      <div class="panel msgbox">
+        <h3>📣 رسالة لكل الزبائن</h3>
+        <p class="hint">تصل كإشعار على هاتف كل زبون أضاف البطاقة لمحفظته، وتظهر في صفحة بطاقته. الحد: 3 رسائل كل 24 ساعة.</p>
+        <textarea id="msgIn" maxlength="200" placeholder="مثال: عرض اليوم — خصم 20% على كل الوجبات حتى الساعة 10 مساءً 🍔" oninput="msgCount()"></textarea>
+        <div class="meta"><span id="msgLeft">…</span><span id="msgCnt">0 / 200</span></div>
+        <button class="btn brand block" id="b-send" onclick="sendMsg()">إرسال إلى كل الزبائن (${JB.fmt(sum("cards"))})</button>
+        <div class="hist" id="msgHist" style="margin-top:10px"></div>
+      </div>
+      <div class="panel msgbox">
+        <h3>📍 رسالة عند الاقتراب من المحل</h3>
+        <p class="hint">عندما يمر الزبون قرب المحل (حوالي 100 متر) تظهر بطاقته على شاشة القفل مع هذه الرسالة — تلقائياً، بدون أن ترسل شيئاً.
+          على الآيفون يظهر نصّك، وعلى أندرويد تُظهر Google نصّها الخاص.</p>
+        <div class="geo-state" id="geoState">…</div>
+        <div class="field"><label for="geoText">نص الرسالة (حتى 80 حرفاً)</label>
+          <input class="input" id="geoText" maxlength="80" placeholder="أنت قريب من ${JB.esc(D.business.name)} — تعال خذ ختمك ☕"></div>
+        <div class="stack">
+          <button class="btn soft block" onclick="pickLocation()">📍 استخدم موقعي الآن (وأنا داخل المحل)</button>
+          <button class="btn primary block" onclick="saveGeo()">حفظ</button>
+          <button class="btn ghost" id="b-geo-del" onclick="clearGeo()" hidden>إيقاف رسالة القرب</button>
+        </div>
+      </div>
+    </div>
+
     <div class="sec"><h2>البرامج</h2>
       ${P.length ? P.map((p) => `<div class="prog">
         <div class="row1"><span class="t">${JB.esc(p.title)}</span><span class="k">${JB.KIND[p.kind]}${p.active ? "" : " · موقوف"}</span></div>
         <div class="n">${JB.fmt(p.cards)} زبون · ${JB.fmt(p.visits_7d)} عملية هذا الأسبوع${p.expires_at ? " · ينتهي " + new Date(p.expires_at).toLocaleDateString("ar-IQ") : ""}</div>
         <div class="acts">
-          <button class="btn sm brand" onclick="poster('${p.id}')">طباعة باركود المحل</button>
+          <a class="btn sm brand" href="${JB.posterUrl(p)}" target="_blank" style="text-decoration:none">طباعة باركود المحل</a>
           <button class="btn sm soft" onclick="copyJoin('${p.join_code}')">نسخ رابط الانضمام</button>
         </div></div>`).join("") : `<div class="panel muted center">لا توجد برامج بعد — تواصل مع جيبي</div>`}
     </div>
@@ -154,7 +187,7 @@ function render() {
     </div>
 
     <div class="sec"><h2>آخر العمليات</h2><div id="acts" class="panel" style="padding:4px 14px"><div class="muted" style="padding:10px 0">…</div></div></div>`;
-  loadCustomers(); loadActivity();
+  loadCustomers(); loadActivity(); loadMessages();
 }
 
 function setFilter(id) { programFilter = id; render(); }
@@ -186,6 +219,67 @@ async function loadActivity() {
   el.innerHTML = r.items.map((i) => `<div class="act ${i.undone ? "undone" : ""}">
     <span><b>${JB.esc(i.name)}</b> · ${ACT[i.action] || i.action}${i.label && i.action !== "undo" ? " " + JB.esc(i.label) : ""} (${i.delta > 0 ? "+" : ""}${JB.fmt(i.delta)})</span>
     <span class="muted">${f.format(new Date(i.at))}</span></div>`).join("");
+}
+
+/* ---------- الرسائل ---------- */
+let geo = { lat: null, lng: null, text: "" }, geoPicked = null, sendArmed = false, sendTimer = null;
+function msgCount() { const v = $("#msgIn").value; $("#msgCnt").textContent = `${v.length} / 200`; }
+async function loadMessages() {
+  const r = await JB.rpc("jb_shop_messages", { p_business: bid, p_pin: pin });
+  if (!r.ok || !$("#msgHist")) return;
+  const left = Math.max(0, 3 - r.sent_24h);
+  $("#msgLeft").textContent = left ? `متبقي ${left} من 3 خلال 24 ساعة` : "وصلت للحد — يمكنك الإرسال بعد 24 ساعة من أول رسالة";
+  $("#b-send").disabled = !left;
+  const f = new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium", timeStyle: "short" });
+  $("#msgHist").innerHTML = r.items.length ? `<div class="muted" style="font-size:13px;border:0;padding-bottom:0">آخر الرسائل</div>` +
+    r.items.map((m) => `<div>${JB.esc(m.body)}<small>${f.format(new Date(m.at))}</small></div>`).join("") : "";
+  geo = r.location || geo; geoPicked = null;
+  $("#geoText").value = geo.text || "";
+  renderGeo();
+}
+function renderGeo() {
+  const g = geoPicked || (geo.lat != null ? geo : null);
+  $("#geoState").innerHTML = g
+    ? `${geoPicked ? "📍 موقع جديد (لم يُحفظ بعد)" : "✅ الموقع محفوظ"} — <a href="https://maps.google.com/?q=${g.lat},${g.lng}" target="_blank">عرض على الخريطة</a>${geoPicked && geoPicked.acc ? ` · دقة ±${Math.round(geoPicked.acc)} م` : ""}`
+    : "لم يُحدَّد موقع المحل بعد — اضغط «استخدم موقعي الآن» وأنت داخل المحل.";
+  $("#b-geo-del").hidden = geo.lat == null;
+}
+async function sendMsg() {
+  const body = $("#msgIn").value.trim();
+  if (body.length < 2) { JB.toast("اكتب الرسالة أولاً", "bad"); return; }
+  const b = $("#b-send");
+  if (!sendArmed) {
+    sendArmed = true; b._t = b.textContent; b.classList.add("confirming"); b.textContent = "اضغط مرة ثانية للتأكيد — ستصل لكل الزبائن";
+    clearTimeout(sendTimer); sendTimer = setTimeout(() => { sendArmed = false; if (b.isConnected) { b.classList.remove("confirming"); b.textContent = b._t; } }, 4000);
+    return;
+  }
+  clearTimeout(sendTimer); sendArmed = false; b.disabled = true; b.textContent = "جارِ الإرسال…";
+  const r = await JB.rpc("jb_shop_send_message", { p_business: bid, p_pin: pin, p_body: body });
+  b.classList.remove("confirming"); b.textContent = b._t;
+  if (!r.ok) { b.disabled = false; JB.toast(JB.err(r.error), "bad"); return; }
+  $("#msgIn").value = ""; msgCount();
+  JB.toast("تم إرسال الرسالة ✓", "ok"); loadMessages();
+}
+function pickLocation() {
+  if (!navigator.geolocation) { JB.toast("المتصفح لا يدعم تحديد الموقع", "bad"); return; }
+  JB.toast("جارِ تحديد الموقع…");
+  navigator.geolocation.getCurrentPosition((p) => {
+    geoPicked = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: p.coords.accuracy };
+    renderGeo(); JB.toast(p.coords.accuracy > 60 ? "الدقة ضعيفة — جرّب قرب الباب أو بعد تشغيل GPS" : "تم تحديد الموقع — اضغط حفظ", p.coords.accuracy > 60 ? "bad" : "ok");
+  }, () => JB.toast("لم يُسمح بالوصول للموقع — فعّله من إعدادات المتصفح", "bad"), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+}
+async function saveGeo() {
+  const g = geoPicked || (geo.lat != null ? geo : null);
+  if (!g) { JB.toast("حدّد موقع المحل أولاً", "bad"); return; }
+  const r = await JB.rpc("jb_shop_set_location", { p_business: bid, p_pin: pin, p_lat: g.lat, p_lng: g.lng, p_text: $("#geoText").value });
+  if (!r.ok) { JB.toast(JB.err(r.error), "bad"); return; }
+  JB.toast("تم الحفظ ✓ — تتحدّث بطاقات الزبائن تلقائياً", "ok"); loadMessages();
+}
+async function clearGeo() {
+  if (!confirm("إيقاف رسالة القرب من المحل؟")) return;
+  const r = await JB.rpc("jb_shop_set_location", { p_business: bid, p_pin: pin, p_lat: null, p_lng: null, p_text: null });
+  if (!r.ok) { JB.toast(JB.err(r.error), "bad"); return; }
+  JB.toast("تم الإيقاف", "ok"); loadMessages();
 }
 
 function poster(pid) { JB.openPoster(D.business, D.programs.find((p) => p.id === pid)); }

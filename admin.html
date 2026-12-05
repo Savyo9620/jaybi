@@ -7,10 +7,10 @@
 <title>لوحة الإدارة — جيبي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="jb.css">
-<script src="config.js"></script>
-<script src="qr.js"></script>
-<script src="jb.js"></script>
+<link rel="stylesheet" href="jb.css?v=5">
+<script src="config.js?v=5"></script>
+<script src="qr.js?v=5"></script>
+<script src="jb.js?v=5"></script>
 <style>
   .wrap{max-width:980px}
   .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
@@ -134,7 +134,7 @@ function bizHTML(b) {
       <span class="t">${JB.esc(p.title)}</span><span class="k ${p.active ? "" : "pill-off"}">${JB.KIND[p.kind]}${p.active ? "" : " · موقوف"}</span>
       <span class="n">${JB.fmt(p.cards)} بطاقة · ${JB.fmt(p.visits_7d)} عملية/أسبوع${p.expires_at ? " · ينتهي " + new Date(p.expires_at).toLocaleDateString("ar-IQ") : ""}</span>
       <div class="acts">
-        <button class="btn sm brand" onclick="poster('${b.id}','${p.id}')">باركود المحل</button>
+        <a class="btn sm brand" href="${JB.posterUrl(p)}" target="_blank" style="text-decoration:none">باركود المحل</a>
         <button class="btn sm soft" onclick="customers('${b.id}','${p.id}')">الزبائن</button>
         <button class="btn sm soft" onclick="editProg('${b.id}','${p.id}')">تعديل</button>
       </div></div>`).join("")}
