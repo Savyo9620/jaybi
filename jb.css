@@ -149,3 +149,13 @@ a{color:inherit}
 .jp-qr .box{background:#fff;border-radius:12px;padding:10px 10px 6px;width:170px;text-align:center}
 .jp-qr .box svg{display:block;width:100%;height:auto}
 .jp-qr .box small{display:block;color:#333;font-size:10.5px;font-weight:700;letter-spacing:.3px;margin-top:4px;direction:ltr}
+
+/* زر المحفظة بشعارين + دعوة صديق + رابط Open End */
+.wallet-btn .wb-icons{display:flex;flex-direction:row;align-items:center;gap:6px}
+.wb-icons i{display:grid;place-items:center;width:30px;height:30px}
+.wb-icons .wb-google{background:#fff;border-radius:50%;width:28px;height:28px}
+.wb-icons .wb-google svg{width:18px;height:18px}
+.wallet-row{grid-auto-flow:row}
+.invite-btn{margin-top:10px;font-size:16px}
+.invite-btn svg{width:20px;height:20px}
+.jp-qr .box a.jp-by{display:block;color:#333;font-size:10.5px;font-weight:700;letter-spacing:.3px;margin-top:4px;direction:ltr;text-decoration:none}

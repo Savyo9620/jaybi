@@ -39,7 +39,9 @@
     AUTH: "انتهت الجلسة — سجّل الدخول من جديد",
     BAD_MESSAGE: "الرسالة يجب أن تكون بين حرفين و200 حرف",
     MSG_LIMIT: "وصلت للحد: 3 رسائل كل 24 ساعة",
-    BAD_LOCATION: "الموقع غير صحيح"
+    BAD_LOCATION: "الموقع غير صحيح",
+    BAD_PHONE: "اكتب رقم هاتف صحيح (مثال: 07xx xxx xxxx)",
+    ALREADY_JOINED: "هذا الرقم مسجّل مسبقاً في هذا المحل"
   };
   JB.err = (e) => JB.ERR[e] || "حدث خطأ غير متوقع";
 
@@ -255,7 +257,7 @@
       : [["البرنامج", p.title || ""], ...(s.next && s.next !== "—" ? [[s.nextLabel, s.next]] : [])];
 
     const qr = card && !opts.noQr
-      ? `<div class="jp-qr"><div class="box">${window.jbQR(JB.base + "card.html?k=" + card.token, { fg: "#111" })}<small>By Open End Company</small></div></div>` : "";
+      ? `<div class="jp-qr"><div class="box">${window.jbQR(JB.base + "card.html?k=" + card.token, { fg: "#111" })}<a class="jp-by" href="https://openend.jitakapp.com/" target="_blank" rel="noopener">By Open End Technology</a></div></div>` : "";
 
     return `
     <div class="jb-pass" style="--bg:${c.bg};--fg:${c.fg};--ac:${c.accent};--lb:${lb}">
@@ -316,22 +318,39 @@
     }).join("")}</div>`;
   };
 
-  /* أزرار إضافة البطاقة للمحفظة */
+  /* زر إضافة البطاقة للمحفظة — زر واحد بشعاري Apple و Google:
+     آيفون ← Apple Wallet، أندرويد ← Google Wallet، الكمبيوتر ← زران */
+  const APPLE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3-1.5z"/></svg>';
+  const GOOGLE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>';
   JB.walletButtons = function (token) {
     const base = `${C.SUPABASE_URL}/functions/v1/jb-wallet`;
     const ua = navigator.userAgent || "";
     const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     const android = /Android/.test(ua);
-    const apple = C.WALLET_APPLE && !android ? `<a class="wallet-btn" href="${base}/apple?k=${encodeURIComponent(token)}">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3-1.5z"/></svg>
-        <span><small>إضافة إلى</small>Apple Wallet</span></a>` : "";
-    const google = C.WALLET_GOOGLE && !ios ? `<a class="wallet-btn" href="${base}/google?k=${encodeURIComponent(token)}">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="#4285F4"/><rect x="3" y="8" width="18" height="3" fill="#34A853"/><rect x="3" y="11" width="18" height="3" fill="#FBBC04"/><rect x="3" y="14" width="18" height="2.5" fill="#EA4335"/></svg>
-        <span><small>إضافة إلى</small>Google Wallet</span></a>` : "";
-    if (!apple && !google) return "";
-    return `<div class="wallet-row">${android ? google + apple : apple + google}</div>`;
+    const appleUrl = `${base}/apple?k=${encodeURIComponent(token)}`, googleUrl = `${base}/google?k=${encodeURIComponent(token)}`;
+    const A = !!C.WALLET_APPLE, G = !!C.WALLET_GOOGLE;
+    if (!A && !G) return "";
+    const icons = `<span class="wb-icons">${A ? `<i class="wb-apple">${APPLE_SVG}</i>` : ""}${G ? `<i class="wb-google">${GOOGLE_SVG}</i>` : ""}</span>`;
+    const one = (href, name) => `<div class="wallet-row"><a class="wallet-btn" href="${href}">${icons}
+        <span><small>إضافة إلى المحفظة</small>${name}</span></a></div>`;
+    if (ios && A) return one(appleUrl, "Apple Wallet");
+    if (android && G) return one(googleUrl, "Google Wallet");
+    // الكمبيوتر وغيره: الزران
+    const btn = (href, svg, name) => `<a class="wallet-btn" href="${href}"><span class="wb-icons"><i>${svg}</i></span><span><small>إضافة إلى</small>${name}</span></a>`;
+    return `<div class="wallet-row">${A ? btn(appleUrl, APPLE_SVG, "Apple Wallet") : ""}${G ? btn(googleUrl, GOOGLE_SVG, "Google Wallet") : ""}</div>`;
   };
 
+  /* دعوة صديق: نشارك رابط انضمام المحل نفسه (الصديق يسجّل من هاتفه برقمه) */
+  JB.joinUrl = (code) => JB.base + "join.html?j=" + encodeURIComponent(code);
+  JB.invite = async function (code, bizName) {
+    const url = JB.joinUrl(code), text = `احصل على بطاقتك في ${bizName} — مجاناً بدون تطبيق`;
+    try { if (navigator.share) { await navigator.share({ title: bizName, text, url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(url); JB.toast("تم نسخ رابط الدعوة — أرسله لصديقك", "ok"); }
+    catch (e) { prompt("انسخ رابط الدعوة:", url); }
+  };
+  JB.inviteButton = (code, bizName) => code ? `<button class="btn soft block invite-btn" onclick='JB.invite(${JSON.stringify(code)}, ${JSON.stringify(bizName).replace(/'/g, "&#39;")})'>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/></svg>
+      ادعُ صديقاً لهذا المحل</button>` : "";
 
   /* صفحة باركود المحل للطباعة (A5) — صفحة مستقلة، بدون نوافذ منبثقة */
   JB.posterUrl = (p) => JB.base + "poster.html?j=" + encodeURIComponent(p.join_code);

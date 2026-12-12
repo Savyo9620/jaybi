@@ -8,11 +8,11 @@
 <title>بطاقتي — جيبي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="jb.css?v=9">
-<script src="config.js?v=9"></script>
-<script src="qr.js?v=9"></script>
-<script src="themes.js?v=9"></script>
-<script src="jb.js?v=9"></script>
+<link rel="stylesheet" href="jb.css?v=10">
+<script src="config.js?v=10"></script>
+<script src="qr.js?v=10"></script>
+<script src="themes.js?v=10"></script>
+<script src="jb.js?v=10"></script>
 </head>
 <body>
 <div class="wrap">
@@ -62,7 +62,7 @@ function render() {
     if (m) html += `<div class="panel" style="margin-top:14px;border-inline-start:4px solid var(--brand)">
       <div class="muted" style="font-size:12px">📣 رسالة من ${JB.esc(business.name)} · ${new Intl.DateTimeFormat("ar-IQ", { dateStyle: "medium" }).format(new Date(m.at))}</div>
       <div style="font-weight:700;margin-top:4px">${JB.esc(m.body)}</div></div>`;
-    html += wb + JB.rewardsList(data, card.balance) + `<p class="center muted" style="font-size:14px;margin-top:16px">اعرض هذا الباركود للموظف عند كل زيارة.<br>${wb
+    html += wb + JB.inviteButton(program.join_code || JB.store.get("jb_cj_" + card.token), business.name) + JB.rewardsList(data, card.balance) + `<p class="center muted" style="font-size:14px;margin-top:16px">اعرض هذا الباركود للموظف عند كل زيارة.<br>${wb
       ? "أضف البطاقة لمحفظة هاتفك ليتحدّث رصيدك تلقائياً."
       : "احفظ هذه الصفحة أو أضفها للشاشة الرئيسية لتصل لبطاقتك بسرعة."}</p>`;
   }
