@@ -8,10 +8,11 @@
 <title>بطاقتي — جيبي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="jb.css?v=8">
-<script src="config.js?v=8"></script>
-<script src="qr.js?v=8"></script>
-<script src="jb.js?v=8"></script>
+<link rel="stylesheet" href="jb.css?v=9">
+<script src="config.js?v=9"></script>
+<script src="qr.js?v=9"></script>
+<script src="themes.js?v=9"></script>
+<script src="jb.js?v=9"></script>
 </head>
 <body>
 <div class="wrap">
@@ -37,6 +38,7 @@ async function load() {
     return;
   }
   data = res;
+  await JB.ready();
   pin = JB.store.get(pinKey());
   topupAmt = +(data.program.config.default_amount || 5);
   document.title = `${data.business.name} — ${data.program.title}`;

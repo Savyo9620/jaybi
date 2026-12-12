@@ -7,10 +7,11 @@
 <title>لوحة الإدارة — جيبي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="jb.css?v=8">
-<script src="config.js?v=8"></script>
-<script src="qr.js?v=8"></script>
-<script src="jb.js?v=8"></script>
+<link rel="stylesheet" href="jb.css?v=9">
+<script src="config.js?v=9"></script>
+<script src="qr.js?v=9"></script>
+<script src="themes.js?v=9"></script>
+<script src="jb.js?v=9"></script>
 <style>
   .wrap{max-width:980px}
   .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
@@ -51,6 +52,11 @@
   th{color:var(--muted);font-weight:700;font-size:12px}
   .dlg-foot{display:flex;gap:8px;justify-content:flex-start;margin-top:16px;flex-wrap:wrap}
   .empty{text-align:center;padding:40px 10px;color:var(--muted)}
+  .theme-note{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--cream);border-radius:12px;padding:8px 10px;font-size:13px;margin-top:6px}
+  .theme-note b{font-size:14px}
+  .pv-tabs{display:flex;gap:6px;margin:6px 0 8px}
+  .pv-tabs button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px;font-weight:700;font-size:13px;cursor:pointer}
+  .pv-tabs button.on{border-color:var(--ink);background:var(--ink);color:#fff}
 </style>
 </head>
 <body>
@@ -86,7 +92,7 @@ async function doLogin() {
 function logout() { JB.auth.logout(); loginView(); }
 
 /* ---------------- الرئيسية ---------------- */
-async function load() {
+async function load(skipHeroes) {
   if (!JB.auth.session()) return loginView();
   const r = await JB.rpc("jb_admin_overview", {}, { auth: true });
   if (!r.ok) {
@@ -96,6 +102,23 @@ async function load() {
   }
   state.businesses = r.businesses;
   render();
+  if (!skipHeroes) refreshHeroes(false);
+}
+
+/* تجهيز تصميم البطاقات: للمحلات التي ليس لها تصميم بعد (أو للكل عند الطلب) */
+let heroBusy = false;
+async function refreshHeroes(all) {
+  if (heroBusy) return; heroBusy = true;
+  let n = 0;
+  try {
+    for (const b of state.businesses) {
+      if (!all && (await JB.hasHero(b.id))) continue;
+      const r = await JB.uploadHeroes(b);
+      if (r.ok) n++;
+    }
+  } finally { heroBusy = false; }
+  if (all) JB.toast(`تم تحديث تصميم ${n} محل ✓ — يظهر في البطاقات مع أول تحديث لرصيد كل زبون`, "ok");
+  else if (n) JB.toast(`تم تجهيز تصميم بطاقات ${n} محل ✓`, "ok");
 }
 
 function render() {
@@ -105,7 +128,7 @@ function render() {
   $("#app").innerHTML = `
     <div class="top">
       <div class="brandbar"><span class="mark">ج</span>جيبي <small>لوحة الإدارة</small></div>
-      <div style="display:flex;gap:8px"><button class="btn brand" onclick="editBiz()">+ محل جديد</button><button class="btn soft" onclick="logout()">خروج</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn brand" onclick="editBiz()">+ محل جديد</button><button class="btn soft" onclick="refreshHeroes(true)" title="يعيد رسم تصميم بطاقات المحفظة لكل المحلات">تحديث تصاميم البطاقات</button><button class="btn soft" onclick="logout()">خروج</button></div>
     </div>
     <div class="stats">
       <div class="stat"><b>${B.length}</b><span>محلات</span></div>
@@ -122,7 +145,7 @@ function bizHTML(b) {
     <div class="biz-head">
       ${logo ? `<img src="${JB.esc(logo)}" alt="">` : `<div class="ph" style="background:${JB.safeColor(b.color_bg, "#333")}">${JB.esc(b.name.charAt(0))}</div>`}
       <div><h3>${JB.esc(b.name)} ${b.active ? "" : '<span class="k pill-off" style="font-size:12px;border-radius:99px;padding:2px 8px">موقوف</span>'}</h3>
-        <div class="meta">${JB.CATEGORY[b.category] || ""}${b.phone ? " · " + JB.esc(b.phone) : ""} · ${b.has_pin ? "الرقم السري مضبوط ✓" : '<b style="color:var(--bad)">لم يُضبط الرقم السري</b>'}</div></div>
+        <div class="meta">${JB.CATEGORY[b.category] || ""} · قالب ${JB_THEMES.list[JB.themeOf(b)].name}${b.phone ? " · " + JB.esc(b.phone) : ""} · ${b.has_pin ? "الرقم السري مضبوط ✓" : '<b style="color:var(--bad)">لم يُضبط الرقم السري</b>'}</div></div>
       <div class="acts">
         <button class="btn sm soft" onclick="editBiz('${b.id}')">تعديل</button>
         <button class="btn sm soft" onclick="setPin('${b.id}')">الرقم السري</button>
@@ -148,20 +171,22 @@ function closeDlg() { dlg.close(); }
 
 /* ---------------- المحل ---------------- */
 function editBiz(id) {
-  const b = id ? findB(id) : { name: "", category: "restaurant", logo_url: "", color_bg: "#5b1220", color_fg: "#ffffff", color_accent: "#e8c26a", phone: "", active: true };
+  const t0 = JB_THEMES.list.restaurant;
+  const b = id ? findB(id) : { name: "", category: "restaurant", logo_url: "", color_bg: t0.bg, color_fg: t0.fg, color_accent: t0.accent, phone: "", active: true };
   openDlg(`
     <h2>${id ? "تعديل المحل" : "محل جديد"}</h2>
     <div class="two">
       <form id="bf" oninput="bizPreview()" onsubmit="event.preventDefault();saveBiz('${id || ""}')">
         <div class="field"><label>اسم المحل</label><input class="input" name="name" value="${JB.esc(b.name)}" required maxlength="80"></div>
-        <div class="field"><label>النوع</label><select class="input" name="category">
-          ${Object.entries(JB.CATEGORY).map(([k, v]) => `<option value="${k}" ${b.category === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+        <div class="field"><label>نوع المحل <small>(يحدد قالب تصميم البطاقة)</small></label><select class="input" name="category" onchange="applyTheme(true)">
+          ${Object.entries(JB.CATEGORY).map(([k, v]) => `<option value="${k}" ${b.category === k ? "selected" : ""}>${v}</option>`).join("")}</select>
+          <div class="theme-note"><span>القالب: <b id="thName"></b></span><button type="button" class="btn sm soft" onclick="applyTheme(true)">ألوان القالب الأصلية</button></div></div>
         <div class="field"><label>هاتف المحل <small>(اختياري)</small></label><input class="input ltr" name="phone" value="${JB.esc(b.phone || "")}"></div>
         <div class="field"><label>الشعار</label>
           <input type="file" accept="image/*" onchange="upLogo(this)">
           <input class="input ltr" name="logo_url" value="${JB.esc(b.logo_url || "")}" placeholder="أو الصق رابط الصورة https://…">
           <small>أي صورة PNG أو JPG — تُقصّ مربعاً من المنتصف وتتحوّل تلقائياً إلى 660×660</small></div>
-        <div class="field"><label>الألوان</label>
+        <div class="field"><label>الألوان <small>(غيّرها كما تريد — الرسمة تتلوّن معها)</small></label>
           <div class="colors">
             <div><small>الخلفية</small><input type="color" name="color_bg" value="${b.color_bg}"></div>
             <div><small>النص</small><input type="color" name="color_fg" value="${b.color_fg}"></div>
@@ -170,8 +195,12 @@ function editBiz(id) {
         ${id ? `<label style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" name="active" ${b.active ? "checked" : ""}> المحل فعّال</label>` : ""}
         <div class="dlg-foot"><button class="btn primary">حفظ</button><button type="button" class="btn soft" onclick="closeDlg()">إلغاء</button></div>
       </form>
-      <div><small class="muted">معاينة</small><div id="bp" style="margin-top:6px"></div></div>
+      <div><small class="muted">معاينة بطاقة المحفظة</small>
+        <div class="pv-tabs"><button type="button" data-k="stamps" onclick="pvKind='stamps';bizPreview()">أختام</button><button type="button" data-k="points" onclick="pvKind='points';bizPreview()">نقاط</button><button type="button" data-k="credit" onclick="pvKind='credit';bizPreview()">رصيد نقدي</button></div>
+        <div id="bp"></div></div>
     </div>`);
+  applyTheme(false);
+  JB.ready().then(bizPreview);
   bizPreview();
 }
 function bizForm() {
@@ -180,10 +209,24 @@ function bizForm() {
     color_bg: f.get("color_bg"), color_fg: f.get("color_fg"), color_accent: f.get("color_accent"),
     active: $("#bf [name=active]") ? $("#bf [name=active]").checked : true };
 }
+let pvKind = "stamps";
+const PV = {
+  stamps: { kind: "stamps", title: "بطاقة الأختام", config: { rewards: [{ at: 3, label: "هدية صغيرة" }, { at: 8, label: "مكافأة كبيرة" }] }, bal: 4 },
+  points: { kind: "points", title: "نقاط الولاء", config: { per_amount: 1000, points: 1, rewards: [{ cost: 500, label: "هدية" }] }, bal: 320 },
+  credit: { kind: "credit", title: "رصيدي", config: { currency: "د.ع" }, bal: 75000 }
+};
+function applyTheme(setColors) {
+  const cat = $("#bf [name=category]").value, key = JB.themeOf({ category: cat }), t = JB_THEMES.list[key];
+  $("#thName").textContent = t.name;
+  if (setColors) {
+    $("#bf [name=color_bg]").value = t.bg; $("#bf [name=color_fg]").value = t.fg; $("#bf [name=color_accent]").value = t.accent;
+    bizPreview();
+  }
+}
 function bizPreview() {
-  const b = bizForm();
-  $("#bp").innerHTML = JB.cardVisual({ business: b, program: { kind: "stamps", title: "بطاقة الأختام", config: { rewards: [{ at: 6, label: "مكافأة" }] } } },
-    { token: "preview", number: 1, name: "اسم الزبون", balance: 2 }, { noQr: true });
+  const b = bizForm(), d = PV[pvKind];
+  document.querySelectorAll(".pv-tabs button").forEach((x) => x.classList.toggle("on", x.dataset.k === pvKind));
+  $("#bp").innerHTML = JB.cardVisual({ business: b, program: d }, { token: "preview", number: 1, name: "اسم الزبون", balance: d.bal }, { noQr: true });
 }
 // يحوّل أي صورة إلى PNG مربع 512×512 (تحتاجه بطاقات Apple Wallet)
 function toSquarePng(file, size) {
@@ -218,10 +261,14 @@ async function saveBiz(id) {
   const p = bizForm(); if (id) p.id = id;
   const r = await JB.rpc("jb_admin_save_business", { p }, { auth: true });
   if (!r.ok) { JB.toast(JB.err(r.error), "bad"); return; }
-  closeDlg(); JB.toast("تم الحفظ", "ok");
-  // تحديث صورة اسم المحل التي تظهر في منتصف بطاقة المحفظة
-  JB.uploadBrand({ ...p, id: r.id }).then((u) => { if (!u.ok) JB.toast("تعذّر تحديث اسم المحل في بطاقة المحفظة", "bad"); });
-  await load();
+  closeDlg(); JB.toast("تم الحفظ — جارِ تحديث تصميم البطاقة…", "ok");
+  // تصميم بطاقة المحفظة (الرسمة + اسم المحل) يُرسم هنا ويُرفع ليستخدمه Apple Wallet و Google Wallet
+  const [h] = await Promise.all([JB.uploadHeroes({ ...p, id: r.id }), JB.uploadBrand({ ...p, id: r.id })]);
+  await load(true);
+  const saved = findB(r.id);
+  if (saved && saved.category !== p.category) JB.toast("لم يُحفظ نوع المحل الجديد — شغّل ملف update-5.sql في SQL Editor", "bad");
+  else if (!h.ok) JB.toast("تعذّر رفع تصميم البطاقة — حاول الحفظ مرة أخرى", "bad");
+  else JB.toast("تم الحفظ وتحديث تصميم البطاقة ✓", "ok");
   if (!id) setPin(r.id, true);
 }
 

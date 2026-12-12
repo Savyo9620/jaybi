@@ -123,3 +123,29 @@ a{color:inherit}
 .chips-row button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 12px;font-weight:800;cursor:pointer;font:inherit;font-weight:800;font-size:14px}
 .chips-row button:active{transform:scale(.97)}
 .sub-title{font-weight:800;margin:4px 0 8px;display:flex;align-items:center;gap:6px}
+
+/* بطاقة الزبون بشكل بطاقة المحفظة (قوالب حسب نوع المحل) */
+.jb-pass{container-type:inline-size;background:var(--bg);color:var(--fg);border-radius:16px;overflow:hidden;box-shadow:0 18px 40px -18px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.06)}
+.jp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
+.jp-logo{width:42px;height:42px;border-radius:10px;object-fit:cover;flex:none;background:rgba(255,255,255,.1)}
+.jp-logo-txt{display:grid;place-items:center;font-size:22px;font-weight:800;color:var(--fg)}
+.jp-hf{text-align:left;line-height:1.15}
+.jp-hf small{display:block;font-size:11px;color:var(--lb);font-weight:700}
+.jp-hf b{font-size:19px;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext}
+.jp-strip{position:relative;aspect-ratio:375/144;background:color-mix(in srgb,var(--bg) 85%,#000)}
+.jp-strip>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.jp-noimg{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:22px}
+.jp-over{position:absolute;inset:0;width:100%;height:100%}
+.jp-primary{position:absolute;left:5%;bottom:10%;text-align:left;line-height:1.05;max-width:62%;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.jp-primary small{display:block;font-size:clamp(10px,3.2cqw,12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--lb);font-weight:700;margin-bottom:2px}
+.jp-primary b{font-size:clamp(20px,9.5cqw,40px);white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums;unicode-bidi:plaintext}
+.jp-primary i{font-style:normal;font-size:14px;font-weight:700;margin-inline-start:6px;opacity:.85}
+.jp-fields{display:flex;justify-content:space-between;gap:10px;padding:12px 16px 14px}
+.jp-fields div{min-width:0}
+.jp-fields div:last-child{text-align:left}
+.jp-fields small{display:block;font-size:11px;color:var(--lb);font-weight:700}
+.jp-fields b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jp-qr{display:flex;justify-content:center;padding:4px 0 18px}
+.jp-qr .box{background:#fff;border-radius:12px;padding:10px 10px 6px;width:170px;text-align:center}
+.jp-qr .box svg{display:block;width:100%;height:auto}
+.jp-qr .box small{display:block;color:#333;font-size:10.5px;font-weight:700;letter-spacing:.3px;margin-top:4px;direction:ltr}

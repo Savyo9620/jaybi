@@ -8,10 +8,11 @@
 <title>احصل على بطاقتك — جيبي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="jb.css?v=8">
-<script src="config.js?v=8"></script>
-<script src="qr.js?v=8"></script>
-<script src="jb.js?v=8"></script>
+<link rel="stylesheet" href="jb.css?v=9">
+<script src="config.js?v=9"></script>
+<script src="qr.js?v=9"></script>
+<script src="themes.js?v=9"></script>
+<script src="jb.js?v=9"></script>
 </head>
 <body>
 <div class="wrap">
@@ -27,6 +28,7 @@ async function load() {
   const res = await JB.rpc("jb_join_info", { p_join: code });
   if (!res.ok) { app(`<div class="msg">${res.error === "NOT_FOUND" ? "هذا الرابط غير صحيح" : JB.err(res.error)}</div>`); return; }
   info = res;
+  await JB.ready();
   document.title = `${info.business.name} — احصل على بطاقتك`;
   const existing = JB.store.get("jb_join_" + code);
   const p = info.program, cfg = p.config || {};

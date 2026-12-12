@@ -155,7 +155,7 @@
   };
   JB.vibrate = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 
-  JB.CATEGORY = { restaurant: "مطعم", cafe: "كافيه", salon: "صالون", store: "متجر", other: "محل" };
+  JB.CATEGORY = { restaurant: "مطعم", cafe: "كافيه", beauty: "كوزمتك وتجميل", salon: "صالون", pharmacy: "صيدلية", clinic: "عيادة", store: "متجر", other: "محل آخر" };
   JB.KIND = { stamps: "بطاقة أختام", prepaid: "رصيد مسبق الدفع", points: "بطاقة نقاط", credit: "رصيد نقدي (دينار)" };
   JB.cur = (cfg) => (cfg && cfg.currency) || "د.ع";
   JB.money = (n, cfg) => `${JB.fmt(n)} ${JB.cur(cfg)}`;
@@ -173,51 +173,129 @@
 
   JB.stampMax = (cfg) => Math.max(1, ...((cfg && cfg.rewards) || []).map((r) => +r.at || 0), 0) || 10;
 
-  /* بطاقة الزبون بشكل المحفظة — تُستخدم في صفحة البطاقة ومعاينة لوحة الإدارة */
-  JB.cardVisual = function (info, card, opts = {}) {
-    const b = info.business, p = info.program, cfg = p.config || {};
-    const bg = JB.safeColor(b.color_bg, "#5b1220"), fg = JB.safeColor(b.color_fg, "#ffffff"), ac = JB.safeColor(b.color_accent, "#e8c26a");
-    const logo = JB.safeUrl(b.logo_url);
-    const bal = card ? card.balance : 0;
-    let middle = "";
+  /* ---------- قوالب التصميم (themes.js) ---------- */
+  const TH = () => window.JB_THEMES;
+  JB.ready = () => (TH() ? TH().ready() : Promise.resolve());
+  JB.themeOf = (b) => (TH() ? TH().forCategory(b && b.category) : "classic");
+  JB.heroOpts = (b, kind) => ({
+    theme: JB.themeOf(b), name: (b.name || "").trim(), kind: kind === "stamps" ? "s" : "b",
+    colors: { bg: JB.safeColor(b.color_bg, "#5b1220"), fg: JB.safeColor(b.color_fg, "#ffffff"), accent: JB.safeColor(b.color_accent, "#e8c26a") }
+  });
 
+  /* ملخص البطاقة — نفس منطق بطاقة Apple Wallet في الخادم */
+  JB.summary = function (p, bal) {
+    const cfg = p.config || {}, rewards = cfg.rewards || [];
     if (p.kind === "stamps") {
       const max = JB.stampMax(cfg);
-      const marks = {}; (cfg.rewards || []).forEach((r) => (marks[+r.at] = r.label));
-      let dots = "";
-      for (let i = 1; i <= max; i++) {
-        const on = i <= bal, gift = marks[i];
-        dots += `<div class="jb-dot ${on ? "on" : ""} ${gift ? "gift" : ""}">${on ? ICON.check : gift ? ICON.gift : ""}</div>`;
+      const next = rewards.map((r) => +r.at).filter((a) => a > bal).sort((a, b) => a - b)[0];
+      const ready = rewards.filter((r) => bal >= +r.at).map((r) => String(r.label));
+      return { label: "الأختام", short: `${bal}/${max}`, value: `${bal} / ${max}`, max,
+        next: ready.length ? `🎁 ${ready[ready.length - 1]}` : next ? `باقي ${next - bal}` : "—", nextLabel: ready.length ? "مكافأة جاهزة" : "المكافأة التالية" };
+    }
+    if (p.kind === "credit") { const v = JB.money(bal, cfg); return { label: "الرصيد", short: v, value: v, next: "", nextLabel: "" }; }
+    if (p.kind === "prepaid") { const u = String(cfg.unit || "رصيد"); return { label: u, short: JB.fmt(bal), value: JB.fmt(bal), unit: u, next: "", nextLabel: "" }; }
+    const next = rewards.map((r) => +r.cost).filter((c) => c > bal).sort((a, b) => a - b)[0];
+    const ready = rewards.filter((r) => bal >= +r.cost).map((r) => String(r.label));
+    return { label: "النقاط", short: JB.fmt(bal), value: JB.fmt(bal), unit: "نقطة",
+      next: ready.length ? `🎁 ${ready[ready.length - 1]}` : next ? `باقي ${JB.fmt(next - bal)}` : "", nextLabel: ready.length ? "مكافأة جاهزة" : "المكافأة التالية" };
+  };
+
+  /* الأختام فوق الشريط — نفس حسابات الخادم (stampStrip) بوحدة النقاط 375×144 */
+  function stampsSvg(total, filled, tiers, c) {
+    const W = 375, H = 144, top = 62, bottom = H - 14;
+    total = Math.max(1, Math.min(30, total));
+    const rows = total <= 6 ? 1 : total <= 14 ? 2 : 3, cols = Math.ceil(total / rows);
+    const padX = 22, gap = rows > 1 ? 9 : 12;
+    const size = Math.min((W - padX * 2 - gap * (cols - 1)) / cols, (bottom - top - gap * (rows - 1)) / rows, 58), r = size / 2;
+    const gridW = cols * size + (cols - 1) * gap, gridH = rows * size + (rows - 1) * gap;
+    const x0 = (W - gridW) / 2, y0 = top + (bottom - top - gridH) / 2;
+    const T = TH(), dark = T ? T.lum(c.bg) <= .5 : true;
+    const empty = T ? T.mix(c.bg, "#ffffff", dark ? .1 : .55) : "rgba(255,255,255,.12)";
+    const onAc = T && T.lum(c.accent) > .6 ? "#1e1a17" : "#ffffff";
+    let out = "";
+    for (let i = 0; i < total; i++) {
+      const row = Math.floor(i / cols), col = i % cols, n = i + 1;
+      const cx = W - (x0 + col * (size + gap) + r), cy = y0 + row * (size + gap) + r;
+      out += `<circle cx="${cx}" cy="${cy + r * .06}" r="${r}" fill="rgba(0,0,0,.08)"/>`;
+      const box = (k, svg) => `<svg x="${cx - r * k}" y="${cy - r * k}" width="${2 * r * k}" height="${2 * r * k}" viewBox="0 0 24 24">${svg}</svg>`;
+      if (n <= filled) {
+        out += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c.accent}"/>` +
+          box(.62, `<path d="M5 12l5 5L20 7" fill="none" stroke="${onAc}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`);
+      } else if (tiers.has(n)) {
+        out += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${empty}" fill-opacity=".9"/><circle cx="${cx}" cy="${cy}" r="${r - Math.max(1, r * .05)}" fill="none" stroke="${c.accent}" stroke-width="${Math.max(1.5, r * .1)}"/>` +
+          box(.55, `<g fill="none" stroke="${c.accent}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></g>`);
+      } else {
+        out += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${empty}" fill-opacity=".9"/><circle cx="${cx}" cy="${cy}" r="${r - .6}" fill="none" stroke="${c.fg}" stroke-opacity=".22" stroke-width="${Math.max(1.2, r * .05)}"/>`;
       }
-      const cols = max <= 6 ? max : max <= 10 ? Math.ceil(max / 2) : max <= 12 ? 6 : max <= 16 ? 8 : 10;
-      middle = `<div class="jb-dots" style="grid-template-columns:repeat(${cols},1fr);gap:${cols > 6 ? 6 : 9}px">${dots}</div>
-        <div class="jb-row"><span>الأختام</span><b>${bal} من ${max}</b></div>`;
-    } else if (p.kind === "prepaid") {
-      const unit = JB.esc(cfg.unit || "رصيد");
-      middle = `<div class="jb-big"><b>${JB.fmt(bal)}</b><span>${unit} متبقية</span></div>`;
-    } else if (p.kind === "credit") {
-      middle = `<div class="jb-row" style="margin:0 0 2px;opacity:.85"><span>رصيدك</span></div>
-        <div class="jb-big jb-money"><b>${JB.fmt(bal)}</b><span>${JB.esc(JB.cur(cfg))}</span></div>
-        <div class="jb-row"><span>IQD</span><b>${bal > 0 ? "متاح للاستخدام" : "الرصيد فارغ"}</b></div>`;
+    }
+    return `<svg class="jp-over" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${out}</svg>`;
+  }
+
+  /* بطاقة الزبون بشكل بطاقة المحفظة — تُستخدم في صفحة البطاقة وصفحة الانضمام ومعاينة لوحة الإدارة */
+  JB.cardVisual = function (info, card, opts = {}) {
+    const b = info.business, p = info.program, cfg = p.config || {};
+    const o = JB.heroOpts(b, p.kind), c = o.colors;
+    const lb = TH() ? TH().mix(c.fg, c.bg, .38) : c.fg;
+    const logo = JB.safeUrl(b.logo_url);
+    const bal = card ? card.balance : (opts.balance || 0);
+    const s = JB.summary(p, bal);
+    let hero = "";
+    try { hero = TH() ? TH().heroURL(o) : ""; } catch (e) { hero = ""; }
+
+    let over = "";
+    if (p.kind === "stamps") {
+      const tiers = new Set((cfg.rewards || []).map((r) => +r.at));
+      over = stampsSvg(s.max, bal, tiers, c);
     } else {
-      const next = (cfg.rewards || []).map((r) => +r.cost).filter((c) => c > bal).sort((a, b) => a - b)[0];
-      const pct = next ? Math.min(100, Math.round((bal / next) * 100)) : 100;
-      middle = `<div class="jb-big"><b>${JB.fmt(bal)}</b><span>نقطة</span></div>
-        ${(cfg.rewards || []).length ? `<div class="jb-bar"><i style="width:${pct}%"></i></div>
-        <div class="jb-row"><span>${next ? "المكافأة التالية عند" : "كل المكافآت متاحة"}</span><b>${next ? JB.fmt(next) : "🎉"}</b></div>` : ""}`;
+      over = `<div class="jp-primary"><small>${JB.esc(p.title || "")}</small><b>${JB.esc(s.value)}</b>${s.unit && p.kind !== "credit" ? `<i>${JB.esc(s.unit)}</i>` : ""}</div>`;
     }
 
-    const qr = card && !opts.noQr ? `<div class="jb-qr">${window.jbQR(JB.base + "card.html?k=" + card.token, { fg: "#111" })}</div>` : "";
+    const fields = card
+      ? [["الاسم", card.name], ...(s.next ? [[s.nextLabel, s.next]] : []), ["رقم البطاقة", String(card.number).padStart(4, "0")]]
+      : [["البرنامج", p.title || ""], ...(s.next && s.next !== "—" ? [[s.nextLabel, s.next]] : [])];
+
+    const qr = card && !opts.noQr
+      ? `<div class="jp-qr"><div class="box">${window.jbQR(JB.base + "card.html?k=" + card.token, { fg: "#111" })}<small>By Open End Company</small></div></div>` : "";
+
     return `
-    <div class="jb-card" style="--bg:${bg};--fg:${fg};--ac:${ac}">
-      <div class="jb-card-top">
-        ${logo ? `<img class="jb-logo" src="${JB.esc(logo)}" alt="">` : `<div class="jb-logo jb-logo-txt">${JB.esc((b.name || "؟").trim().charAt(0))}</div>`}
-        <div class="jb-titles"><div class="jb-bname">${JB.esc(b.name)}</div><div class="jb-ptitle">${JB.esc(p.title)}</div></div>
+    <div class="jb-pass" style="--bg:${c.bg};--fg:${c.fg};--ac:${c.accent};--lb:${lb}">
+      <div class="jp-head">
+        ${logo ? `<img class="jp-logo" src="${JB.esc(logo)}" alt="">` : `<div class="jp-logo jp-logo-txt">${JB.esc((b.name || "؟").trim().charAt(0))}</div>`}
+        <div class="jp-hf"><small>${JB.esc(s.label)}</small><b>${JB.esc(s.short)}</b></div>
       </div>
-      <div class="jb-card-mid">${middle}</div>
-      ${card ? `<div class="jb-card-foot"><div><small>الاسم</small><b>${JB.esc(card.name)}</b></div><div><small>رقم البطاقة</small><b>${String(card.number).padStart(4, "0")}</b></div></div>` : ""}
+      <div class="jp-strip">${hero ? `<img src="${hero}" alt="">` : `<div class="jp-noimg">${JB.esc(b.name)}</div>`}${over}</div>
+      <div class="jp-fields">${fields.map(([k, v]) => `<div><small>${JB.esc(k)}</small><b>${JB.esc(v)}</b></div>`).join("")}</div>
       ${qr}
     </div>`;
+  };
+
+  /* رفع رسمتي البطاقة إلى التخزين: hero/<id>-s.png (أختام) و hero/<id>-b.png (رصيد/نقاط)
+     يقرأها الخادم لبناء بطاقة Apple Wallet و Google Wallet */
+  JB.heroPath = (id, k) => `hero/${id}-${k}.png`;
+  JB.heroPublic = (id, k) => `${C.SUPABASE_URL}/storage/v1/object/public/jb-logos/${JB.heroPath(id, k)}`;
+  JB.uploadHeroes = async function (b) {
+    const token = await JB.auth.token();
+    if (!token || !b.id || !TH()) return { ok: false };
+    await JB.ready();
+    let ok = true;
+    for (const k of ["s", "b"]) {
+      const o = JB.heroOpts(b, k === "s" ? "stamps" : "points");
+      const blob = await TH().heroBlob(o);
+      if (!blob) { ok = false; continue; }
+      try {
+        const r = await fetch(`${C.SUPABASE_URL}/storage/v1/object/jb-logos/${JB.heroPath(b.id, k)}`, {
+          method: "POST",
+          headers: { apikey: C.SUPABASE_KEY, Authorization: "Bearer " + token, "Content-Type": "image/png", "x-upsert": "true", "cache-control": "max-age=60" },
+          body: blob
+        });
+        if (!r.ok) ok = false;
+      } catch (e) { ok = false; }
+    }
+    return { ok };
+  };
+  // هل رُفعت الرسمة لهذا المحل؟
+  JB.hasHero = async function (id) {
+    try { const r = await fetch(JB.heroPublic(id, "s") + "?t=" + Date.now(), { method: "HEAD", cache: "no-store" }); return r.ok; } catch (e) { return true; }
   };
 
   JB.rewardsList = function (info, balance) {
